@@ -224,10 +224,14 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
                 if settings.enabled {
+                    // Light green pill when on, light salmon when paused: same shape, same height.
                     Text("Closing brackets and quotes")
                         .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 3) // same height as the paused pill, so nothing moves
+                        .foregroundStyle(Color(hex: 0x166534))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(Color(hex: 0xD3F2DC), in: Capsule())
+                        .transition(.opacity)
                 } else {
                     // Light salmon pill, so "off" is easy to spot.
                     Text("Paused everywhere")
