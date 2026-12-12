@@ -181,7 +181,7 @@ struct WelcomeView: View {
                     .font(.system(size: 46, weight: .bold, design: .rounded))
                     .padding(.top, 10)
 
-                Text("Closes your brackets and quotes,\nin every app.")
+                Text("Auto-close brackets and quotes,\neverywhere you type, systemwide.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
