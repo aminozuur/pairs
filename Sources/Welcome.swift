@@ -74,55 +74,45 @@ struct BlinkingCursor: View {
     }
 }
 
-// A Mac keyboard key: shifted character on top, plain one below.
+// A black MacBook key with one character on it.
 struct Keycap: View {
-    let top: String
-    let bottom: String
-    let shifted: Bool   // which of the two characters this press types
+    let label: String
     let pressed: Bool
-    @Environment(\.colorScheme) private var scheme
 
     private let size: CGFloat = 66
     private let depth: CGFloat = 4
 
     var body: some View {
-        let dark = scheme == .dark
-        let face = dark ? Color(hex: 0x3A3A3D) : Color.white
-        let side = dark ? Color(hex: 0x1C1C1E) : Color(hex: 0xC4C4CA)
-        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         ZStack(alignment: .top) {
-            shape.fill(side)
+            shape.fill(Color(hex: 0x0A0A0B))
                 .frame(width: size, height: size)
                 .offset(y: depth)
             ZStack {
-                shape.fill(face)
-                shape.strokeBorder(Color.black.opacity(dark ? 0.4 : 0.08), lineWidth: 0.5)
-                VStack(spacing: 3) {
-                    Text(top).opacity(shifted ? 1 : 0.35)
-                    Text(bottom).opacity(shifted ? 0.35 : 1)
-                }
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(dark ? Color.white : Color(hex: 0x1C1C1E))
+                shape.fill(LinearGradient(colors: [Color(hex: 0x2E2E31), Color(hex: 0x1D1D1F)],
+                                          startPoint: .top, endPoint: .bottom))
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)],
+                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                Text(label)
+                    .font(.system(size: 26, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.92))
             }
             .frame(width: size, height: size)
             .offset(y: pressed ? depth - 1 : 0)
         }
         .frame(width: size, height: size + depth, alignment: .top)
-        .shadow(color: .black.opacity(pressed ? 0.06 : 0.14), radius: pressed ? 1 : 4, y: pressed ? 1 : 3)
+        .shadow(color: .black.opacity(pressed ? 0.12 : 0.25), radius: pressed ? 1.5 : 5, y: pressed ? 1 : 4)
     }
 }
 
 struct Demo: View {
-    private struct Example {
-        let top: String, bottom: String, shifted: Bool
-        let before: String, after: String
-    }
+    private struct Example { let key: String; let before: String; let after: String }
     private let examples = [
-        Example(top: "(", bottom: "9", shifted: true, before: "f(", after: ")"),
-        Example(top: "\"", bottom: "'", shifted: true, before: "“", after: "”"),
-        Example(top: "{", bottom: "[", shifted: false, before: "[", after: "]"),
-        Example(top: "\"", bottom: "'", shifted: false, before: "don’", after: ""),
-        Example(top: "{", bottom: "[", shifted: true, before: "{", after: "}"),
+        Example(key: "(", before: "f(", after: ")"),
+        Example(key: "\"", before: "“", after: "”"),
+        Example(key: "[", before: "[", after: "]"),
+        Example(key: "'", before: "don’", after: ""),
+        Example(key: "{", before: "{", after: "}"),
     ]
     @State private var keyIndex = 0   // the key shown
     @State private var textIndex = 0  // the text shown (changes when the key is pressed)
@@ -132,7 +122,7 @@ struct Demo: View {
     var body: some View {
         let key = examples[keyIndex], ex = examples[textIndex]
         HStack(spacing: 18) {
-            Keycap(top: key.top, bottom: key.bottom, shifted: key.shifted, pressed: pressed)
+            Keycap(label: key.key, pressed: pressed)
 
             Image(systemName: "arrow.right")
                 .font(.title2.weight(.semibold))
@@ -153,7 +143,7 @@ struct Demo: View {
         }
         .onReceive(timer) { _ in
             // Show the next key, press it, then the text appears.
-            withAnimation(.smooth(duration: 0.25)) { keyIndex = (keyIndex + 1) % examples.count }
+            keyIndex = (keyIndex + 1) % examples.count // swap the label at once, no blur
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                 withAnimation(.easeOut(duration: 0.08)) { pressed = true }
                 withAnimation(.smooth(duration: 0.4)) { textIndex = keyIndex }
