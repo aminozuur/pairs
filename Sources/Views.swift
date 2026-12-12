@@ -190,10 +190,10 @@ struct SettingsView: View {
                 VStack(spacing: 24) {
                 Card(title: "Automatically close these for me") {
                     HStack(spacing: 10) {
+                        Tile(glyph: "“ ”", label: "Quotes", isOn: settings.doubleQuotes) { flip(\.doubleQuotes) }
                         Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
                         Tile(glyph: "[ ]", label: "Square", isOn: settings.brackets) { flip(\.brackets) }
                         Tile(glyph: "{ }", label: "Braces", isOn: settings.braces) { flip(\.braces) }
-                        Tile(glyph: "“ ”", label: "Quotes", isOn: settings.doubleQuotes) { flip(\.doubleQuotes) }
                     }
                 }
 
