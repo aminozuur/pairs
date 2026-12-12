@@ -144,6 +144,8 @@ struct SettingsView: View {
             VStack(spacing: 14) {
                 header
 
+                // Faded and grey while Pairs is paused; still clickable.
+                VStack(spacing: 14) {
                 Card(title: "Automatically close these for me",
                      footer: "Single quotes are never closed for you, because the same key types apostrophes.") {
                     HStack(spacing: 10) {
@@ -193,6 +195,10 @@ struct SettingsView: View {
                         .font(.callout)
                     }
                 }
+                }
+                .saturation(settings.enabled ? 1 : 0)
+                .opacity(settings.enabled ? 1 : 0.5)
+                .animation(.snappy, value: settings.enabled)
 
                 HStack {
                     Toggle("Open at login", isOn: Binding(
