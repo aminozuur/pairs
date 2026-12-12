@@ -27,11 +27,10 @@ extension View {
 }
 
 extension View {
-    // Bright top edge, like light catching the glass.
+    // An even, faint hairline all the way around.
     func glassEdge<S: InsettableShape>(_ shape: S) -> some View {
         overlay {
-            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.05)],
-                                              startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                 .allowsHitTesting(false)
         }
     }
@@ -57,7 +56,7 @@ struct Backdrop: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         if liquid, #available(macOS 26.0, *) {
             let g = NSGlassEffectView()
-            g.cornerRadius = 26
+            g.cornerRadius = 16 // same rounding as the window frame macOS draws, so the corners line up
             return g
         }
         let v = NSVisualEffectView()
