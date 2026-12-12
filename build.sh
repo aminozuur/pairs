@@ -22,10 +22,10 @@ strip -x "$APP/Contents/MacOS/Pairs"
 # App icon from Resources/icon-1024.png (redraw it with Scripts/make-icon.swift).
 ICONSET=build/AppIcon.iconset
 rm -rf "$ICONSET" && mkdir -p "$ICONSET"
-for s in 16 32 128 256 512; do
-  sips -z $s $s Resources/icon-1024.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s*2)) $((s*2)) Resources/icon-1024.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
-done
+# Two sizes only: macOS scales the 1024 px image for most places;
+# the 64 px one keeps tiny Finder and menu icons sharp.
+cp Resources/icon-1024.png "$ICONSET/icon_512x512@2x.png"
+sips -z 64 64 Resources/icon-1024.png --out "$ICONSET/icon_32x32@2x.png" >/dev/null
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 # Stable signature, so the Accessibility permission survives rebuilds.
