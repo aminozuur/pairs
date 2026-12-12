@@ -72,10 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateIcon() {
         guard let button = statusItem?.button else { return }
-        let image = NSImage(systemSymbolName: "parentheses", accessibilityDescription: "Pairs")
-        image?.isTemplate = true
-        button.image = image
-        button.title = image == nil ? "()" : ""
+        button.image = MenuBarIcon.make()
         let working = tap.isRunning && settings.enabled
         button.appearsDisabled = !working
         button.toolTip = !tap.isRunning ? "Pairs needs the Accessibility permission"
