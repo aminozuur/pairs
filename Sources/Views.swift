@@ -227,21 +227,19 @@ struct SettingsView: View {
                 .resizable()
                 .frame(width: 56, height: 56)
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
-                // Grey when on; salmon text when paused.
-                Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
-                    .font(.callout.bold())
-                    .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xF0917A))
-                    .contentTransition(.opacity)
-            }
+            Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
             Spacer()
-            Toggle(settings.enabled ? "On" : "Off", isOn: Binding(
+            // The status is the switch's label: grey when on, salmon when paused.
+            Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
+                .font(.callout.bold())
+                .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xF0917A))
+                .contentTransition(.opacity)
+            Toggle("Pairs", isOn: Binding(
                 get: { settings.enabled },
                 set: { v in withAnimation(.snappy) { settings.enabled = v } }
             ))
             .toggleStyle(.switch)
-            .font(.body.weight(.medium))
+            .labelsHidden()
             .help("Turn Pairs on or off in every app")
         }
         .padding(.horizontal, 6)
