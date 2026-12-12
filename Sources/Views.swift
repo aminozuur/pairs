@@ -231,7 +231,7 @@ struct SettingsView: View {
                 Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
                 // Grey when on; salmon text when paused.
                 Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
-                    .font(.callout)
+                    .font(.callout.bold())
                     .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xF0917A))
                     .contentTransition(.opacity)
             }
