@@ -15,7 +15,7 @@ final class Permission: ObservableObject {
             guard let self, AXIsProcessTrusted() else { return }
             t.invalidate()
             self.timer = nil
-            self.trusted = true
+            withAnimation(.spring(duration: 0.6, bounce: 0.3)) { self.trusted = true }
             self.onTrusted?()
         }
     }
@@ -29,104 +29,6 @@ final class Permission: ObservableObject {
 
     func openSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-    }
-}
-
-// A small key-cap, then what appears.
-struct DemoRow: View {
-    let key: String
-    let before: String
-    let after: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text(key)
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor)))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.4)))
-            Image(systemName: "arrow.right").foregroundStyle(.secondary)
-            HStack(spacing: 0) {
-                Text(before)
-                Rectangle().fill(Color.accentColor).frame(width: 2, height: 18)
-                Text(after)
-            }
-            .font(.system(size: 17, design: .serif))
-        }
-    }
-}
-
-struct WelcomeView: View {
-    @ObservedObject var permission: Permission
-    @State private var startAtLogin = LoginItem.isOn
-    var done: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 16) {
-                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 72, height: 72)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Welcome to Pairs").font(.title.bold())
-                    Text("Pairs types the closing bracket or quote for you, in every app.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            HStack(alignment: .top, spacing: 36) {
-                VStack(alignment: .leading, spacing: 10) {
-                    DemoRow(key: "(", before: "(", after: ")")
-                    DemoRow(key: "[", before: "[", after: "]")
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    DemoRow(key: "\"", before: "“", after: "”")
-                    DemoRow(key: "'", before: "don’", after: "t")
-                }
-            }
-            .padding(.leading, 4)
-
-            GroupBox {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("One step: allow Pairs to see your typing").font(.headline)
-                    Text("macOS asks this for every app that reacts to keys. Pairs only looks at the key you just pressed. It never saves or sends what you type.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if permission.trusted {
-                        Label("Allowed. Pairs is working.", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                            .font(.body.weight(.medium))
-                    } else {
-                        HStack {
-                            Button("Allow in System Settings…") { permission.ask() }
-                                .controlSize(.large)
-                            Button("Open the list myself") { permission.openSettings() }
-                                .buttonStyle(.link)
-                        }
-                        Text("Turn on Pairs in Privacy & Security → Accessibility. This window notices it by itself.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(6)
-            }
-
-            Toggle("Start Pairs when I log in", isOn: Binding(
-                get: { startAtLogin },
-                set: { startAtLogin = $0; LoginItem.set($0) }
-            ))
-
-            HStack {
-                Text("Pairs lives in the menu bar. Click its icon for settings.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button(permission.trusted ? "Done" : "Later", action: done)
-                    .keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(28)
-        .frame(width: 500)
     }
 }
 

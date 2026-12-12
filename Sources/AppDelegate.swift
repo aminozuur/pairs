@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defaults.set(true, forKey: "didFirstRun")
             LoginItem.set(true)
         }
-        if firstRun || !permission.trusted { showWelcome() }
+        if firstRun || !permission.trusted || CommandLine.arguments.contains("--welcome") { showWelcome() }
         updateActive()
     }
 
@@ -128,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func showWelcome() {
         permission.watch()
-        show("welcome", title: "Welcome to Pairs",
+        show("welcome", title: "Welcome to Pairs", frameless: true,
              WelcomeView(permission: permission) { [weak self] in self?.windows["welcome"]?.close() })
     }
 
@@ -136,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         show("settings", title: "Pairs Settings", SettingsView(settings: settings))
     }
 
-    private func show<V: View>(_ key: String, title: String, _ view: V) {
+    private func show<V: View>(_ key: String, title: String, frameless: Bool = false, _ view: V) {
         NSApp.activate(ignoringOtherApps: true)
         if let w = windows[key] {
             w.makeKeyAndOrderFront(nil)
@@ -145,9 +145,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let w = NSWindow(contentViewController: NSHostingController(rootView: view))
         w.title = title
         w.styleMask = [.titled, .closable]
+        if frameless {
+            // Content runs under a clear title bar; only the close button shows.
+            w.styleMask.insert(.fullSizeContentView)
+            w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
+            w.isOpaque = false
+            w.backgroundColor = .clear
+            w.isMovableByWindowBackground = true
+            w.standardWindowButton(.miniaturizeButton)?.isHidden = true
+            w.standardWindowButton(.zoomButton)?.isHidden = true
+        }
         w.isReleasedWhenClosed = false
         w.center()
         w.makeKeyAndOrderFront(nil)
         windows[key] = w
+        // Drop the window when closed, so its animations stop.
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
+            self?.windows[key] = nil
+        }
     }
 }

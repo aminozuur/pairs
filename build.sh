@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 APP=build/Pairs.app
 ID=com.eftegarie.Pairs
-SWIFTC="swiftc -swift-version 5 -target arm64-apple-macos13 -module-cache-path build/module-cache"
+SWIFTC="swiftc -swift-version 5 -target arm64-apple-macos15 -module-cache-path build/module-cache"
 mkdir -p build/module-cache
 
 $SWIFTC Sources/Engine.swift Tests/main.swift -o build/engine-tests
