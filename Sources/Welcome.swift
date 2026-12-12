@@ -120,12 +120,12 @@ struct Demo: View {
         Example(key: "{", before: "{", after: "}"),
     ]
     @State private var keyIndex = 0   // the key shown
-    @State private var textIndex = 0  // the text shown (changes when the key is pressed)
+    @State private var textIndex: Int? = 0  // the text shown; nil = empty until the key is pressed
     @State private var pressed = false
     private let timer = Timer.publish(every: 1.8, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        let key = examples[keyIndex], ex = examples[textIndex]
+        let key = examples[keyIndex]
         HStack(spacing: 18) {
             Keycap(label: key.key, pressed: pressed)
 
@@ -135,23 +135,22 @@ struct Demo: View {
 
             ZStack {
                 HStack(spacing: 1) {
-                    Text(ex.before)
+                    if let i = textIndex { Text(examples[i].before).transition(.opacity) }
                     BlinkingCursor()
-                    Text(ex.after)
+                    if let i = textIndex { Text(examples[i].after).transition(.opacity) }
                 }
                 .font(.system(size: 40, weight: .medium, design: .serif))
-                .id(textIndex)
-                .transition(.blurReplace)
             }
             .frame(width: 160, height: 66)
             .glass(in: Capsule())
         }
         .onReceive(timer) { _ in
-            // Show the next key, press it, then the text appears.
+            // Next key appears and the field empties; then the key is pressed and the text appears.
             keyIndex = (keyIndex + 1) % examples.count // swap the label at once, no blur
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            withAnimation(.easeOut(duration: 0.15)) { textIndex = nil }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 withAnimation(.easeOut(duration: 0.08)) { pressed = true }
-                withAnimation(.smooth(duration: 0.4)) { textIndex = keyIndex }
+                withAnimation(.easeOut(duration: 0.12)) { textIndex = keyIndex }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
                     withAnimation(.spring(duration: 0.25, bounce: 0.4)) { pressed = false }
                 }
