@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             LoginItem.set(true)
         }
         if firstRun || !permission.trusted || CommandLine.arguments.contains("--welcome") { showWelcome() }
+        if CommandLine.arguments.contains("--settings") { showSettings() }
         updateActive()
     }
 
@@ -133,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func showSettings() {
-        show("settings", title: "Pairs Settings", SettingsView(settings: settings))
+        show("settings", title: "Pairs Settings", frameless: true, SettingsView(settings: settings))
     }
 
     private func show<V: View>(_ key: String, title: String, frameless: Bool = false, _ view: V) {

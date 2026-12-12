@@ -32,25 +32,94 @@ final class Permission: ObservableObject {
     }
 }
 
+// MARK: settings
+
+// A group of settings on a soft card.
+struct Card<Content: View>: View {
+    let title: String
+    var footer: String? = nil
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            content
+            if let footer {
+                Text(footer)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+// A glass tile that lights up when chosen.
+struct Tile: View {
+    let glyph: String
+    let label: String
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Text(glyph)
+                    .font(.system(size: 24, weight: .medium, design: .serif))
+                Text(label)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 68)
+            .opacity(isOn ? 1 : 0.5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
+               tint: isOn ? Color.accentColor.opacity(0.18) : nil, interactive: true)
+        .overlay(alignment: .topTrailing) {
+            if isOn {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(Color.accentColor)
+                    .padding(7)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+    }
+}
+
 struct AppRow: View {
     let bundleID: String
     let remove: () -> Void
 
     var body: some View {
         let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
-        HStack {
+        HStack(spacing: 10) {
             if let url {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 20, height: 20)
+                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 24, height: 24)
                 Text(FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: ""))
             } else {
-                Image(systemName: "app.dashed").frame(width: 20, height: 20)
+                Image(systemName: "app.dashed").frame(width: 24, height: 24)
                 Text(bundleID).foregroundStyle(.secondary)
             }
             Spacer()
-            Button(action: remove) { Image(systemName: "minus.circle") }
-                .buttonStyle(.borderless)
-                .help("Turn Pairs back on in this app")
+            Button(action: remove) {
+                Image(systemName: "xmark")
+                    .font(.caption.weight(.bold))
+                    .frame(width: 22, height: 22)
+            }
+            .buttonStyle(.plain)
+            .glass(in: Circle(), interactive: true)
+            .help("Turn Pairs back on in this app")
         }
+        .padding(.vertical, 2)
     }
 }
 
@@ -62,55 +131,117 @@ struct SettingsView: View {
         settings.excludedApps.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
     }
 
+    private let styleNames: [QuoteStyle: (name: String, sample: String)] = [
+        .curly: ("English", "“Hi”"), .straight: ("Straight", "\"Hi\""),
+        .german: ("German", "„Hi“"), .french: ("French", "«Hi»"),
+    ]
+
     var body: some View {
-        Form {
-            Section {
-                Toggle("On", isOn: $settings.enabled)
-                Toggle("Start Pairs when I log in", isOn: Binding(
-                    get: { startAtLogin },
-                    set: { startAtLogin = $0; LoginItem.set($0) }
-                ))
-            }
+        ZStack {
+            Backdrop().ignoresSafeArea()
 
-            Section("Close these for me") {
-                Toggle("( )   Round brackets", isOn: $settings.parens)
-                Toggle("[ ]   Square brackets", isOn: $settings.brackets)
-                Toggle("{ }   Curly braces", isOn: $settings.braces)
-                Toggle("“ ”   Double quotes", isOn: $settings.doubleQuotes)
-                Toggle("’      Apostrophes and single quotes", isOn: $settings.singleQuotes)
-                    .help("Single quotes are not closed for you, because the same key types apostrophes.")
-            }
+            VStack(spacing: 14) {
+                header
 
-            Section("Quote style") {
-                Picker("Quote style", selection: $settings.quoteStyle) {
-                    ForEach(QuoteStyle.allCases) { Text($0.label).tag($0) }
+                Card(title: "Close these for me",
+                     footer: "Single quotes are never closed for you, because the same key types apostrophes.") {
+                    HStack(spacing: 10) {
+                        Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
+                        Tile(glyph: "[ ]", label: "Square", isOn: settings.brackets) { flip(\.brackets) }
+                        Tile(glyph: "{ }", label: "Curly", isOn: settings.braces) { flip(\.braces) }
+                        Tile(glyph: "“ ”", label: "Quotes", isOn: settings.doubleQuotes) { flip(\.doubleQuotes) }
+                        Tile(glyph: "’", label: "Apostrophe", isOn: settings.singleQuotes) { flip(\.singleQuotes) }
+                    }
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
-            }
 
-            Section {
-                if installedExcluded.isEmpty {
-                    Text("None of your apps.").foregroundStyle(.secondary)
+                Card(title: "Quote style") {
+                    HStack(spacing: 10) {
+                        ForEach(QuoteStyle.allCases) { style in
+                            Tile(glyph: styleNames[style]!.sample, label: styleNames[style]!.name,
+                                 isOn: settings.quoteStyle == style) {
+                                withAnimation(.snappy) { settings.quoteStyle = style }
+                            }
+                        }
+                    }
                 }
-                ForEach(installedExcluded, id: \.self) { id in
-                    AppRow(bundleID: id) { settings.setExcluded(id, false) }
+
+                Card(title: "Off in these apps",
+                     footer: "Code editors and terminals close brackets themselves.") {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if installedExcluded.isEmpty {
+                                Text("None of your apps.").foregroundStyle(.secondary)
+                            }
+                            ForEach(installedExcluded, id: \.self) { id in
+                                AppRow(bundleID: id) { withAnimation(.snappy) { settings.setExcluded(id, false) } }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(height: min(CGFloat(max(installedExcluded.count, 1)) * 34, 170))
+                    .scrollIndicators(.automatic)
+
+                    HStack {
+                        Button(action: addApp) { Label("Add App", systemImage: "plus") }
+                            .glassButton()
+                        Spacer()
+                        Button("Reset list") {
+                            withAnimation(.snappy) { settings.excludedApps = Settings.defaultExcludedApps }
+                        }
+                        .buttonStyle(.link)
+                        .font(.callout)
+                    }
                 }
+
                 HStack {
-                    Button("Add App…", action: addApp)
+                    Toggle("Open at login", isOn: Binding(
+                        get: { startAtLogin },
+                        set: { startAtLogin = $0; LoginItem.set($0) }
+                    ))
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
                     Spacer()
-                    Button("Reset List") { settings.excludedApps = Settings.defaultExcludedApps }
+                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
-            } header: {
-                Text("Pairs is off in these apps")
-            } footer: {
-                Text("Code editors and terminals close brackets themselves, so Pairs stays out of their way. Other editors on this list are hidden until you install them.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .padding(.horizontal, 6)
             }
+            .padding(.horizontal, 22)
+            .padding(.top, 34)
+            .padding(.bottom, 18)
         }
-        .formStyle(.grouped)
-        .frame(width: 460, height: 640)
+        .frame(width: 500)
+    }
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 56, height: 56)
+                .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
+                Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.opacity)
+            }
+            Spacer()
+            Toggle("On", isOn: Binding(
+                get: { settings.enabled },
+                set: { v in withAnimation(.snappy) { settings.enabled = v } }
+            ))
+            .toggleStyle(.switch)
+            .labelsHidden()
+            .controlSize(.large)
+        }
+        .padding(.horizontal, 6)
+        .padding(.bottom, 4)
+    }
+
+    private func flip(_ key: ReferenceWritableKeyPath<Settings, Bool>) {
+        withAnimation(.snappy) { settings[keyPath: key].toggle() }
     }
 
     private func addApp() {
