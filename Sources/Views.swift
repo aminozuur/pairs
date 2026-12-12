@@ -82,13 +82,14 @@ struct Tile: View {
         }
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-               tint: isOn ? Color.accentColor.opacity(0.18) : nil, interactive: true)
+               tint: isOn ? Color.green.opacity(0.22) : nil, interactive: true)
         .overlay(alignment: .topTrailing) {
             if isOn {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.caption)
-                    .foregroundStyle(Color.accentColor)
-                    .padding(7)
+                    .font(.system(size: 17, weight: .semibold))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.green)
+                    .offset(x: 6, y: -6) // sits on the corner, clear of the glyph
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -143,7 +144,7 @@ struct SettingsView: View {
             VStack(spacing: 14) {
                 header
 
-                Card(title: "Close these for me",
+                Card(title: "Automatically close these for me",
                      footer: "Single quotes are never closed for you, because the same key types apostrophes.") {
                     HStack(spacing: 10) {
                         Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
@@ -208,7 +209,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 6)
             }
             .padding(.horizontal, 22)
-            .padding(.top, 34)
+            .padding(.top, 4) // the window already keeps about 28 pt free for the close button
             .padding(.bottom, 18)
         }
         .frame(width: 500)
@@ -222,19 +223,29 @@ struct SettingsView: View {
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
-                Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .contentTransition(.opacity)
+                if settings.enabled {
+                    Text("Closing brackets and quotes")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    // Light salmon pill, so "off" is easy to spot.
+                    Text("Paused everywhere")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(Color(hex: 0x9A3412))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(Color(hex: 0xFFD8CC), in: Capsule())
+                        .transition(.opacity)
+                }
             }
             Spacer()
-            Toggle("On", isOn: Binding(
+            Toggle(settings.enabled ? "On" : "Off", isOn: Binding(
                 get: { settings.enabled },
                 set: { v in withAnimation(.snappy) { settings.enabled = v } }
             ))
             .toggleStyle(.switch)
-            .labelsHidden()
-            .controlSize(.large)
+            .font(.body.weight(.medium))
+            .help("Turn Pairs on or off in every app")
         }
         .padding(.horizontal, 6)
         .padding(.bottom, 4)
