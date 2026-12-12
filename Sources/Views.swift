@@ -167,7 +167,7 @@ struct SettingsView: View {
     }
 
     private let styleNames: [QuoteStyle: (name: String, sample: String)] = [
-        .curly: ("English", "“Hi”"), .straight: ("Straight", "\"Hi\""),
+        .curly: ("Curly", "“Hi”"), .straight: ("Straight", "\"Hi\""),
         .german: ("German", "„Hi“"), .french: ("French", "«Hi»"),
     ]
 
@@ -184,7 +184,7 @@ struct SettingsView: View {
                     HStack(spacing: 10) {
                         Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
                         Tile(glyph: "[ ]", label: "Square", isOn: settings.brackets) { flip(\.brackets) }
-                        Tile(glyph: "{ }", label: "Curly", isOn: settings.braces) { flip(\.braces) }
+                        Tile(glyph: "{ }", label: "Braces", isOn: settings.braces) { flip(\.braces) }
                         Tile(glyph: "“ ”", label: "Quotes", isOn: settings.doubleQuotes) { flip(\.doubleQuotes) }
                     }
                 }
