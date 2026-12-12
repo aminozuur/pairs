@@ -11,6 +11,8 @@
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>NSHumanReadableCopyright</key><string>MIT License</string>
 	<key>LSUIElement</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>

@@ -1,0 +1,153 @@
+// Menu bar item, windows, and wiring between settings and the key tap.
+
+import Cocoa
+import SwiftUI
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    let settings = Settings.shared
+    let engine = PairEngine()
+    lazy var tap = KeyTap(engine: engine)
+    let permission = Permission()
+
+    private var statusItem: NSStatusItem!
+    private var frontApp: NSRunningApplication?
+    private var activeHere = false
+    private var windows: [String: NSWindow] = [:]
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        engine.options = settings.pairOptions
+        settings.onChange = { [weak self] in self?.settingsChanged() }
+        tap.isActive = { [weak self] in self?.activeHere ?? false }
+
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let menu = NSMenu()
+        menu.delegate = self
+        statusItem.menu = menu
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            self?.frontApp = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            self?.engine.reset()
+            self?.updateActive()
+        }
+        frontApp = NSWorkspace.shared.frontmostApplication
+
+        permission.onTrusted = { [weak self] in self?.startTap() }
+        if permission.trusted { startTap() } else { permission.watch() }
+
+        let defaults = UserDefaults.standard
+        let firstRun = !defaults.bool(forKey: "didFirstRun")
+        if firstRun {
+            defaults.set(true, forKey: "didFirstRun")
+            LoginItem.set(true)
+        }
+        if firstRun || !permission.trusted { showWelcome() }
+        updateActive()
+    }
+
+    // Opening Pairs again (Finder, Spotlight) shows the settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettings()
+        return false
+    }
+
+    private func startTap() {
+        if !tap.start() { NSLog("Pairs: could not start the key tap") }
+        updateActive()
+    }
+
+    private func settingsChanged() {
+        engine.options = settings.pairOptions
+        engine.reset()
+        updateActive()
+    }
+
+    private func updateActive() {
+        let id = frontApp?.bundleIdentifier ?? ""
+        activeHere = settings.enabled && !settings.isExcluded(id) && id != Bundle.main.bundleIdentifier
+        updateIcon()
+    }
+
+    private func updateIcon() {
+        guard let button = statusItem?.button else { return }
+        let image = NSImage(systemSymbolName: "parentheses", accessibilityDescription: "Pairs")
+        image?.isTemplate = true
+        button.image = image
+        button.title = image == nil ? "()" : ""
+        let working = tap.isRunning && settings.enabled
+        button.appearsDisabled = !working
+        button.toolTip = !tap.isRunning ? "Pairs needs the Accessibility permission"
+            : settings.enabled ? "Pairs is on" : "Pairs is off"
+    }
+
+    // MARK: menu
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+
+        if !tap.isRunning {
+            menu.addItem(item("Allow Pairs in Accessibility…", #selector(showWelcome)))
+            menu.addItem(.separator())
+        }
+
+        let on = item("On", #selector(toggleEnabled), key: "")
+        on.state = settings.enabled ? .on : .off
+        menu.addItem(on)
+
+        if let app = frontApp, let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier {
+            let name = app.localizedName ?? id
+            let off = item("Off in \(name)", #selector(toggleThisApp), key: "")
+            off.state = settings.isExcluded(id) ? .on : .off
+            off.isEnabled = settings.enabled
+            off.representedObject = id
+            menu.addItem(off)
+        }
+
+        menu.addItem(.separator())
+        menu.addItem(item("Settings…", #selector(showSettings), key: ","))
+        menu.addItem(item("Welcome", #selector(showWelcome)))
+        menu.addItem(.separator())
+        menu.addItem(item("Quit Pairs", #selector(NSApplication.terminate(_:)), key: "q"))
+    }
+
+    private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
+        let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        i.target = action == #selector(NSApplication.terminate(_:)) ? NSApp : self
+        return i
+    }
+
+    @objc private func toggleEnabled() { settings.enabled.toggle() }
+
+    @objc private func toggleThisApp(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        settings.setExcluded(id, !settings.isExcluded(id))
+    }
+
+    // MARK: windows
+
+    @objc func showWelcome() {
+        permission.watch()
+        show("welcome", title: "Welcome to Pairs",
+             WelcomeView(permission: permission) { [weak self] in self?.windows["welcome"]?.close() })
+    }
+
+    @objc func showSettings() {
+        show("settings", title: "Pairs Settings", SettingsView(settings: settings))
+    }
+
+    private func show<V: View>(_ key: String, title: String, _ view: V) {
+        NSApp.activate(ignoringOtherApps: true)
+        if let w = windows[key] {
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = title
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        windows[key] = w
+    }
+}
