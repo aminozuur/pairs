@@ -257,11 +257,22 @@ struct SettingsView: View {
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     Spacer()
-                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                    HStack(spacing: 4) {
+                        Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") ·")
+                            .foregroundStyle(.tertiary)
+                        Link("pairs.eftegarie.com", destination: URL(string: "https://pairs.eftegarie.com")!)
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.caption)
                 }
                 .padding(.horizontal, 6)
+
+                Link("Made by Amin Eftegarie", destination: URL(string: "https://eftegarie.com")!)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 6)
+                    .padding(.top, -6)
             }
             .padding(.horizontal, 22)
             .padding(.top, 4) // the window already keeps about 28 pt free for the close button
