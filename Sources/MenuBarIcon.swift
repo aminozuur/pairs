@@ -6,7 +6,7 @@ import CoreText
 
 enum MenuBarIcon {
     static func make() -> NSImage {
-        let size = NSSize(width: 22, height: 16)
+        let size = NSSize(width: 17, height: 16) // about the size of the other menu bar icons
         let image = NSImage(size: size, flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             ctx.addPath(path(in: rect))
@@ -20,8 +20,8 @@ enum MenuBarIcon {
     }
 
     private static func path(in box: CGRect) -> CGPath {
-        let cursorH: CGFloat = 13, cursorW: CGFloat = 1.8, gap: CGFloat = 2.2
-        let font = CTFontCreateWithName("Georgia-Bold" as CFString, 21, nil)
+        let cursorH: CGFloat = 11, cursorW: CGFloat = 1.0, gap: CGFloat = 1.6
+        let font = CTFontCreateWithName("Georgia" as CFString, 17, nil) // regular weight, thin like its neighbours
         let open = glyph("“", font), close = glyph("”", font)
         let ob = open.boundingBox, cb = close.boundingBox
         let qy = box.midY + cursorH * 0.16 // quotes beside the upper half of the cursor, like the app icon
