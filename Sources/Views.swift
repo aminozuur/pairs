@@ -105,7 +105,8 @@ struct Tile: View {
         }
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-               tint: isOn ? Color.white.opacity(0.45) : nil, interactive: true, clear: true)
+               tint: isOn ? Color.white.opacity(0.45) : Color.black.opacity(0.08), // grey when not chosen, so chosen tiles stand out on any background
+               interactive: true, clear: true)
         .glassEdge(RoundedRectangle(cornerRadius: 18, style: .continuous))
         // Chosen tiles are brighter glass with a slightly deeper shadow; the only colour is the check or dot.
         .shadow(color: .black.opacity(isOn ? 0.12 : 0.05), radius: isOn ? 8 : 5, y: 2)
