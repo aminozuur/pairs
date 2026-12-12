@@ -41,3 +41,6 @@ echo "Installed ~/Applications/Pairs.app"
 rm -f build/Pairs.zip
 ditto -c -k --keepParent "$APP" build/Pairs.zip
 echo "Release zip: build/Pairs.zip"
+
+# Disk image with a drag-to-Applications window.
+Scripts/make-dmg.sh

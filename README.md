@@ -18,8 +18,8 @@ Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the
 
 ## Install
 
-1. Download **Pairs.zip** from the [latest release](../../releases/latest) and unzip it.
-2. Move **Pairs** to your Applications folder and open it.
+1. Download **Pairs.dmg** from the [latest release](../../releases/latest), open it and drag Pairs onto Applications.
+2. Open **Pairs** from your Applications folder.
 3. macOS will say it can't check the app, because Pairs isn't notarized by Apple. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 4. Click **Allow Keyboard Access** in the welcome window and switch Pairs on in the Accessibility list.
 
