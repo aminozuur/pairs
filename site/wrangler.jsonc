@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "pairs",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "." },
+  "workers_dev": true,
+  "routes": [{ "pattern": "pairs.eftegarie.com", "custom_domain": true }]
+}
