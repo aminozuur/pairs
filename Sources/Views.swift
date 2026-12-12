@@ -209,7 +209,7 @@ struct SettingsView: View {
                 }
 
                 Card(title: "Off in these apps",
-                     footer: "Code editors and terminals close brackets themselves.") {
+                     footer: "Code editors close brackets themselves, and in terminals keys are often commands.") {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
                             if installedExcluded.isEmpty {

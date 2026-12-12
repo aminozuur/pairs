@@ -14,7 +14,7 @@ Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the
 - **Steps over closers:** typing `)` right before an auto-added `)` just moves past it, so you never end up with two.
 - **Deletes in pairs:** Backspace right after an opener removes both halves.
 - **Typographic quotes:** pick curly “ ”, straight " ", German „ “ or French « ».
-- **Stays out of your way:** it's off in code editors and terminals (they do this already), and you can turn it off in any app from the menu bar.
+- **Stays out of your way:** it's off in code editors, which close brackets themselves, and in terminals, where keys are often commands, and you can turn it off in any app from the menu bar.
 
 ## Install
 
