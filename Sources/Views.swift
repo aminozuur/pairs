@@ -64,6 +64,7 @@ struct Tile: View {
     let glyph: String
     let label: String
     let isOn: Bool
+    var radio = false // pick-one tiles show a radio dot instead of a corner check
     let action: () -> Void
 
     var body: some View {
@@ -71,9 +72,17 @@ struct Tile: View {
             VStack(spacing: 3) {
                 Text(glyph)
                     .font(.system(size: 24, weight: .medium, design: .serif))
-                Text(label)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if radio {
+                        Image(systemName: isOn ? "smallcircle.filled.circle.fill" : "circle")
+                            .font(.system(size: 12, weight: .semibold))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, isOn ? Color.green : Color.secondary)
+                    }
+                    Text(label)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 68)
@@ -84,7 +93,7 @@ struct Tile: View {
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
                tint: isOn ? Color.green.opacity(0.22) : nil, interactive: true)
         .overlay(alignment: .topTrailing) {
-            if isOn {
+            if isOn && !radio {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 17, weight: .semibold))
                     .symbolRenderingMode(.palette)
@@ -161,7 +170,7 @@ struct SettingsView: View {
                     HStack(spacing: 10) {
                         ForEach(QuoteStyle.allCases) { style in
                             Tile(glyph: styleNames[style]!.sample, label: styleNames[style]!.name,
-                                 isOn: settings.quoteStyle == style) {
+                                 isOn: settings.quoteStyle == style, radio: true) {
                                 withAnimation(.snappy) { settings.quoteStyle = style }
                             }
                         }
