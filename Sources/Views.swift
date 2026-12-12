@@ -72,21 +72,29 @@ struct Tile: View {
             VStack(spacing: 3) {
                 Text(glyph)
                     .font(.system(size: 24, weight: .medium, design: .serif))
-                HStack(spacing: 4) {
+                    .opacity(isOn ? 1 : 0.5)
+                HStack(spacing: 5) {
                     if radio {
-                        Image(systemName: isOn ? "smallcircle.filled.circle.fill" : "circle")
-                            .font(.system(size: 12, weight: .semibold))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(.white, isOn ? Color.green : Color.secondary)
+                        // Not faded with the rest, so the empty circles stay easy to see.
+                        if isOn {
+                            Image(systemName: "smallcircle.filled.circle.fill")
+                                .font(.system(size: 14, weight: .bold))
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(.white, Color.green)
+                        } else {
+                            Image(systemName: "circle")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Color.primary.opacity(0.45))
+                        }
                     }
                     Text(label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
+                        .opacity(isOn ? 1 : 0.5)
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 68)
-            .opacity(isOn ? 1 : 0.5)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
