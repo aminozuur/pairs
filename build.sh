@@ -1,21 +1,23 @@
 #!/bin/sh
 # ./build.sh        test, build Pairs.app and install it in ~/Applications
 # ./build.sh test   only run the engine tests
+# Also makes build/Pairs.zip for a GitHub release.
 set -e
 cd "$(dirname "$0")"
 APP=build/Pairs.app
 ID=com.eftegarie.Pairs
-SWIFTC="swiftc -swift-version 5 -target arm64-apple-macos15 -module-cache-path build/module-cache"
+SWIFTC="swiftc -swift-version 5 -module-cache-path build/module-cache"
 mkdir -p build/module-cache
 
-$SWIFTC Sources/Engine.swift Tests/main.swift -o build/engine-tests
+$SWIFTC -target arm64-apple-macos15 Sources/Engine.swift Tests/main.swift -o build/engine-tests
 build/engine-tests
 [ "$1" = "test" ] && exit 0
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
-$SWIFTC -O Sources/*.swift -o "$APP/Contents/MacOS/Pairs"
+# Apple Silicon only.
+$SWIFTC -O -target arm64-apple-macos15 Sources/*.swift -o "$APP/Contents/MacOS/Pairs"
 # Remove debug names (smaller app). Signing below happens after this.
 strip -x "$APP/Contents/MacOS/Pairs"
 
@@ -34,3 +36,8 @@ pkill -x Pairs 2>/dev/null || true
 rm -rf ~/Applications/Pairs.app
 cp -R "$APP" ~/Applications/Pairs.app
 echo "Installed ~/Applications/Pairs.app"
+
+# Zip for a GitHub release (ditto keeps the signature intact).
+rm -f build/Pairs.zip
+ditto -c -k --keepParent "$APP" build/Pairs.zip
+echo "Release zip: build/Pairs.zip"
