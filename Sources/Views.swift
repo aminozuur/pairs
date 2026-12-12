@@ -180,14 +180,12 @@ struct SettingsView: View {
 
                 // Faded and grey while Pairs is paused; still clickable.
                 VStack(spacing: 14) {
-                Card(title: "Automatically close these for me",
-                     footer: "Single quotes are never closed for you, because the same key types apostrophes.") {
+                Card(title: "Automatically close these for me") {
                     HStack(spacing: 10) {
                         Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
                         Tile(glyph: "[ ]", label: "Square", isOn: settings.brackets) { flip(\.brackets) }
                         Tile(glyph: "{ }", label: "Curly", isOn: settings.braces) { flip(\.braces) }
                         Tile(glyph: "“ ”", label: "Quotes", isOn: settings.doubleQuotes) { flip(\.doubleQuotes) }
-                        Tile(glyph: "’", label: "Apostrophe", isOn: settings.singleQuotes) { flip(\.singleQuotes) }
                     }
                 }
 

@@ -116,7 +116,6 @@ struct Demo: View {
         Example(key: "(", before: "f(", after: ")"),
         Example(key: "\"", before: "“", after: "”"),
         Example(key: "[", before: "[", after: "]"),
-        Example(key: "'", before: "don’", after: ""),
         Example(key: "{", before: "{", after: "}"),
     ]
     @State private var keyIndex = 0   // the key shown

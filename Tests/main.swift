@@ -47,7 +47,7 @@ var straight = PairOptions(); straight.style = .straight
 var german = PairOptions(); german.style = .german
 var french = PairOptions(); french.style = .french
 var noParens = PairOptions(); noParens.parens = false
-var noQuotes = PairOptions(); noQuotes.doubleQuotes = false; noQuotes.singleQuotes = false
+var noQuotes = PairOptions(); noQuotes.doubleQuotes = false
 
 check("f(x", "f(x|)")
 check("f(x)", "f(x)|")
@@ -60,12 +60,12 @@ check("(a)⌫", "(a|")
 check("(a→)", "(a))|")
 check("\"hi\"", "“hi”|")
 check("x\"", "x”|")
-check("don't", "don’t|")
-check("'ok'", "‘ok’|")
-check("he said \"don't\".", "he said “don’t”.|")
+check("don't", "don't|")
+check("'ok'", "'ok'|")
+check("he said \"don't\".", "he said “don't”.|")
 check("\"hi\" don't", "\"hi\" don't|", straight)
 check("(\"a\")", "(\"a\")|", straight)
-check("\"hallo\" 'x'", "„hallo“ ‚x‘|", german)
+check("\"hallo\" 'x'", "„hallo“ 'x'|", german)
 check("\"oui\"", "«oui»|", french)
 check("(a)", "(a)|", noParens)
 check("[a]", "[a]|", noParens)

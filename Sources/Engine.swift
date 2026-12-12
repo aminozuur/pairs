@@ -7,15 +7,6 @@ enum QuoteStyle: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var label: String {
-        switch self {
-        case .curly: return "English   “double”  ‘single’"
-        case .straight: return "Straight   \"double\"  'single'"
-        case .german: return "German   „double“  ‚single‘"
-        case .french: return "French   «double»  ‹single›"
-        }
-    }
-
     var double: (open: String, close: String) {
         switch self {
         case .curly: return ("“", "”")
@@ -24,17 +15,6 @@ enum QuoteStyle: String, CaseIterable, Identifiable {
         case .french: return ("«", "»")
         }
     }
-
-    var single: (open: String, close: String) {
-        switch self {
-        case .curly: return ("‘", "’")
-        case .straight: return ("'", "'")
-        case .german: return ("‚", "‘")
-        case .french: return ("‹", "›")
-        }
-    }
-
-    var apostrophe: String { self == .straight ? "'" : "’" }
 }
 
 struct PairOptions: Equatable {
@@ -42,7 +22,6 @@ struct PairOptions: Equatable {
     var brackets = true
     var braces = true
     var doubleQuotes = true
-    var singleQuotes = true
     var style: QuoteStyle = .curly
 }
 
@@ -70,12 +49,10 @@ final class PairEngine {
     var options = PairOptions()
     private(set) var stack: [Pending] = []
     private(set) var lastChar: Character?
-    private var singleOpen = false // an opening single quote is waiting for its closer
 
     func reset() {
         stack.removeAll()
         lastChar = nil
-        singleOpen = false
     }
 
     func handle(_ input: KeyInput) -> Decision {
@@ -113,17 +90,6 @@ final class PairEngine {
             if top == q.close { return stepOver() }
             if afterWord() { return style == .straight ? typed(c) : insert(q.close) }
             return pair(q.open, q.close)
-        case "'" where options.singleQuotes && style != .straight:
-            // Single quotes are not paired: the same key also types apostrophes.
-            if !afterWord() {
-                singleOpen = true
-                return insert(style.single.open)
-            }
-            if singleOpen {
-                singleOpen = false
-                return insert(style.single.close)
-            }
-            return insert(style.apostrophe)
         default:
             break
         }
@@ -135,7 +101,7 @@ final class PairEngine {
         guard let c = lastChar else { return false }
         if c.isLetter || c.isNumber { return true }
         let s = options.style
-        return (".,!?;:)]}%" + s.double.close + s.single.close + s.apostrophe).contains(c)
+        return (".,!?;:)]}%'" + s.double.close).contains(c)
     }
 
     private func bumpParent(_ n: Int) {
