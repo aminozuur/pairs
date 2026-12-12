@@ -156,7 +156,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.standardWindowButton(.zoomButton)?.isHidden = true
         }
         w.isReleasedWhenClosed = false
-        w.center()
+        // Size the window to its content first, then put it in the exact middle of the screen.
+        // (NSWindow.center() sits it higher on purpose, and a later resize pushed it to the menu bar.)
+        if let size = w.contentViewController?.view.fittingSize, size.width > 0 { w.setContentSize(size) }
+        if let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame {
+            w.setFrameOrigin(NSPoint(x: (area.midX - w.frame.width / 2).rounded(),
+                                     y: (area.midY - w.frame.height / 2).rounded()))
+        }
         w.makeKeyAndOrderFront(nil)
         windows[key] = w
         // Drop the window when closed, so its animations stop.
