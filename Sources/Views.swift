@@ -66,13 +66,17 @@ struct Tile: View {
     let isOn: Bool
     var radio = false // pick-one tiles show a radio dot instead of a corner check
     let action: () -> Void
+    @State private var hovering = false
+
+    // Faded when off; brighter on hover as a preview.
+    private var fade: Double { isOn ? 1 : (hovering ? 0.75 : 0.5) }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Text(glyph)
                     .font(.system(size: 24, weight: .medium, design: .serif))
-                    .opacity(isOn ? 1 : 0.5)
+                    .opacity(fade)
                 HStack(spacing: 5) {
                     if radio {
                         // Not faded with the rest, so the empty circles stay easy to see.
@@ -90,16 +94,29 @@ struct Tile: View {
                     Text(label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
-                        .opacity(isOn ? 1 : 0.5)
+                        .opacity(fade)
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 68)
+            // Hover: the glass gets a little lighter (behind the text, so the text stays crisp).
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(hovering ? 0.2 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
                tint: isOn ? Color.green.opacity(0.22) : nil, interactive: true)
+        // Hover: and its edge a little sharper.
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.white.opacity(hovering ? 0.7 : 0), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .onHover { h in
+            // On instantly, off with a short fade.
+            withAnimation(h ? nil : .easeOut(duration: 0.15)) { hovering = h }
+        }
         .overlay(alignment: .topTrailing) {
             if isOn && !radio {
                 Image(systemName: "checkmark.circle.fill")
