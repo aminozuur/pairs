@@ -232,7 +232,7 @@ struct SettingsView: View {
                 // Grey when on; salmon text when paused.
                 Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
                     .font(.callout)
-                    .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xE5674E))
+                    .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xF0917A))
                     .contentTransition(.opacity)
             }
             Spacer()
