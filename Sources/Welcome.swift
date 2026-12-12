@@ -7,9 +7,9 @@ import AppKit
 
 extension View {
     @ViewBuilder
-    func glass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+    func glass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false, clear: Bool = false) -> some View {
         if #available(macOS 26.0, *) {
-            glassEffect(GlassStyle.make(tint: tint, interactive: interactive), in: shape)
+            glassEffect(GlassStyle.make(tint: tint, interactive: interactive, clear: clear), in: shape)
         } else {
             background((tint ?? .clear).opacity(0.3), in: shape)
                 .background(.ultraThinMaterial, in: shape)
@@ -28,8 +28,8 @@ extension View {
 
 @available(macOS 26.0, *)
 enum GlassStyle {
-    static func make(tint: Color?, interactive: Bool) -> Glass {
-        var g = Glass.regular
+    static func make(tint: Color?, interactive: Bool, clear: Bool = false) -> Glass {
+        var g = clear ? Glass.clear : Glass.regular
         if let tint { g = g.tint(tint) }
         if interactive { g = g.interactive() }
         return g
@@ -39,8 +39,16 @@ enum GlassStyle {
 // MARK: background
 
 // Plain frosted window glass: the desktop shows through, softly blurred.
+// With liquid: true, Apple's Liquid Glass (macOS 26+), so wallpaper colours shine through.
 struct Backdrop: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
+    var liquid = false
+
+    func makeNSView(context: Context) -> NSView {
+        if liquid, #available(macOS 26.0, *) {
+            let g = NSGlassEffectView()
+            g.cornerRadius = 26
+            return g
+        }
         let v = NSVisualEffectView()
         v.material = .underWindowBackground
         v.blendingMode = .behindWindow
@@ -48,7 +56,7 @@ struct Backdrop: NSViewRepresentable {
         return v
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    func updateNSView(_ view: NSView, context: Context) {}
 }
 
 extension Color {

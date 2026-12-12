@@ -34,7 +34,7 @@ final class Permission: ObservableObject {
 
 // MARK: settings
 
-// A group of settings on a soft card.
+// A group of settings: a small title, then the controls floating on the window glass.
 struct Card<Content: View>: View {
     let title: String
     var footer: String? = nil
@@ -53,9 +53,8 @@ struct Card<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -106,7 +105,16 @@ struct Tile: View {
         }
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-               tint: isOn ? Color.green.opacity(0.22) : nil, interactive: true)
+               tint: isOn ? Color.green.opacity(0.28) : nil, interactive: true, clear: true)
+        // Bright top edge, like light catching the glass.
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.05)],
+                                             startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        // Soft green glow when chosen.
+        .shadow(color: isOn ? Color.green.opacity(0.35) : .black.opacity(0.06), radius: isOn ? 10 : 6, y: 2)
         // Hover: and its edge a little sharper.
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -154,7 +162,10 @@ struct AppRow: View {
             .glass(in: Circle(), interactive: true)
             .help("Turn Pairs back on in this app")
         }
-        .padding(.vertical, 2)
+        .padding(.leading, 10)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .glass(in: Capsule(), clear: true)
     }
 }
 
@@ -173,13 +184,15 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            Backdrop().ignoresSafeArea()
+            Backdrop(liquid: true).ignoresSafeArea()
+            // A light wash (dark in Dark Mode), so text stays readable over dark windows behind.
+            Color(nsColor: .windowBackgroundColor).opacity(0.55).ignoresSafeArea()
 
-            VStack(spacing: 14) {
+            VStack(spacing: 24) {
                 header
 
                 // Faded and grey while Pairs is paused; still clickable.
-                VStack(spacing: 14) {
+                VStack(spacing: 24) {
                 Card(title: "Automatically close these for me") {
                     HStack(spacing: 10) {
                         Tile(glyph: "( )", label: "Round", isOn: settings.parens) { flip(\.parens) }
@@ -203,7 +216,7 @@ struct SettingsView: View {
                 Card(title: "Off in these apps",
                      footer: "Code editors and terminals close brackets themselves.") {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 8) {
                             if installedExcluded.isEmpty {
                                 Text("None of your apps.").foregroundStyle(.secondary)
                             }
@@ -213,7 +226,7 @@ struct SettingsView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(height: min(CGFloat(max(installedExcluded.count, 1)) * 34, 170))
+                    .frame(height: min(CGFloat(max(installedExcluded.count, 1)) * 46, 230))
                     .scrollIndicators(.automatic)
 
                     HStack {
