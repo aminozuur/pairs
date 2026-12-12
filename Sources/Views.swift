@@ -227,10 +227,11 @@ struct SettingsView: View {
                     Text("Closing brackets and quotes")
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                        .padding(.vertical, 3) // same height as the paused pill, so nothing moves
                 } else {
                     // Light salmon pill, so "off" is easy to spot.
                     Text("Paused everywhere")
-                        .font(.callout.weight(.medium))
+                        .font(.callout)
                         .foregroundStyle(Color(hex: 0x9A3412))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 3)
