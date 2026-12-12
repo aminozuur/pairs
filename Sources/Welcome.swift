@@ -74,34 +74,39 @@ struct BlinkingCursor: View {
     }
 }
 
-// A black MacBook key with one character on it.
+// A grey keyboard key with a dark bottom edge, so it reads as 3D.
 struct Keycap: View {
     let label: String
     let pressed: Bool
 
     private let size: CGFloat = 66
-    private let depth: CGFloat = 4
+    private let depth: CGFloat = 7
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
         ZStack(alignment: .top) {
-            shape.fill(Color(hex: 0x0A0A0B))
-                .frame(width: size, height: size)
-                .offset(y: depth)
+            // Side wall, darker toward the bottom.
+            shape.fill(LinearGradient(colors: [Color(hex: 0x1E1E20), Color(hex: 0x0B0B0C)],
+                                      startPoint: .top, endPoint: .bottom))
+                .frame(width: size, height: size + depth)
+            // Face.
             ZStack {
-                shape.fill(LinearGradient(colors: [Color(hex: 0x2E2E31), Color(hex: 0x1D1D1F)],
+                shape.fill(LinearGradient(colors: [Color(hex: 0x4A4A4E), Color(hex: 0x38383B)],
                                           startPoint: .top, endPoint: .bottom))
-                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                shape.strokeBorder(LinearGradient(stops: [
+                    .init(color: .white.opacity(0.35), location: 0),
+                    .init(color: .white.opacity(0.06), location: 0.5),
+                    .init(color: .black.opacity(0.25), location: 1),
+                ], startPoint: .top, endPoint: .bottom), lineWidth: 1.1)
                 Text(label)
                     .font(.system(size: 26, weight: .regular))
                     .foregroundStyle(.white.opacity(0.92))
             }
             .frame(width: size, height: size)
-            .offset(y: pressed ? depth - 1 : 0)
+            .offset(y: pressed ? depth - 2 : 0)
         }
         .frame(width: size, height: size + depth, alignment: .top)
-        .shadow(color: .black.opacity(pressed ? 0.12 : 0.25), radius: pressed ? 1.5 : 5, y: pressed ? 1 : 4)
+        .shadow(color: .black.opacity(pressed ? 0.2 : 0.35), radius: pressed ? 3 : 9, y: pressed ? 2 : 4)
     }
 }
 
