@@ -259,17 +259,18 @@ struct SettingsView: View {
                     Spacer()
                     HStack(spacing: 4) {
                         Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") ·")
-                            .foregroundStyle(.tertiary)
-                        Link("pairs.eftegarie.com", destination: URL(string: "https://pairs.eftegarie.com")!)
                             .foregroundStyle(.secondary)
+                        Link("pairs.eftegarie.com", destination: URL(string: "https://pairs.eftegarie.com")!)
                     }
-                    .font(.caption)
+                    .font(.callout)
                 }
                 .padding(.horizontal, 6)
 
-                Link("Made by Amin Eftegarie", destination: URL(string: "https://eftegarie.com")!)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                HStack(spacing: 4) {
+                    Text("Made by").foregroundStyle(.secondary)
+                    Link("Amin Eftegarie", destination: URL(string: "https://eftegarie.com")!)
+                }
+                    .font(.callout)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 6)
                     .padding(.top, -6)
