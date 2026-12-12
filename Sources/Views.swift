@@ -229,25 +229,11 @@ struct SettingsView: View {
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Pairs").font(.system(size: 26, weight: .bold, design: .rounded))
-                if settings.enabled {
-                    // Light green pill when on, light salmon when paused: same shape, same height.
-                    Text("Closing brackets and quotes")
-                        .font(.callout)
-                        .foregroundStyle(Color(hex: 0x166534))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 3)
-                        .background(Color(hex: 0xD3F2DC), in: Capsule())
-                        .transition(.opacity)
-                } else {
-                    // Light salmon pill, so "off" is easy to spot.
-                    Text("Paused everywhere")
-                        .font(.callout)
-                        .foregroundStyle(Color(hex: 0x9A3412))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 3)
-                        .background(Color(hex: 0xFFD8CC), in: Capsule())
-                        .transition(.opacity)
-                }
+                // Grey when on; salmon text when paused.
+                Text(settings.enabled ? "Closing brackets and quotes" : "Paused everywhere")
+                    .font(.callout)
+                    .foregroundStyle(settings.enabled ? Color.secondary : Color(hex: 0xE5674E))
+                    .contentTransition(.opacity)
             }
             Spacer()
             Toggle(settings.enabled ? "On" : "Off", isOn: Binding(
