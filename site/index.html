@@ -15,8 +15,8 @@ body{text-align:justify;width:600px;max-width:85%;margin:50px auto;font-size:120
 @media (width>=1024px){body{width:750px;font-size:150%}}
 ::selection{text-shadow:1px 1px #fff;background:#fff0f5}
 img{max-width:100%;height:auto}
-.top{display:flex;justify-content:center;align-items:center;gap:.4em;margin:30px 0 10px}
-.top img{width:1.6em;filter:drop-shadow(0 3px 8px rgba(0,0,0,.18))}
+.top{display:flex;justify-content:center;align-items:center;gap:.3em;margin:30px 0 10px}
+.top img{width:1em;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18))}
 h1{font-family:Inter;font-weight:900;letter-spacing:5px;line-height:100%;margin:0 -5px 0 0}
 .top{font-size:2em}
 .top h1{font-size:1em}
@@ -26,8 +26,11 @@ h1{font-family:Inter;font-weight:900;letter-spacing:5px;line-height:100%;margin:
 .small{text-align:center;color:gray;font-size:80%;margin-top:8px}
 h2{font-size:100%;margin:40px 0 5px}
 h2+p{margin-top:0}
-.demo{display:flex;justify-content:center;align-items:center;gap:.45em;font-size:150%;margin:30px 0}
+.demos{display:grid;grid-template-columns:auto auto auto;justify-content:center;justify-items:center;align-items:center;column-gap:.45em;row-gap:.6em;font-size:150%;margin:30px 0}
+.demo{display:contents}
 .demo .out{font-size:1.7em;line-height:1}
+.demo.q kbd{font-size:.95em;width:1.7em;height:1.7em;line-height:1.95em}
+.demo.q .out{position:relative;top:.3em}
 .demo kbd{display:inline-block;text-align:center;font:400 .7em -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;width:2.3em;height:2.3em;line-height:2.3em;color:rgba(255,255,255,.92);background:linear-gradient(#4a4a4e,#38383b);border-radius:.42em;margin-bottom:.27em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.25),0 .14em 0 #1e1e20,0 .27em 0 #0b0b0c,0 .35em .55em rgba(0,0,0,.35)}
 .cursor{display:inline-block;width:2px;height:1.05em;background:#2f6bff;vertical-align:-.2em;margin:0 3px 0 4px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -44,7 +47,10 @@ footer{border-top:1px solid gray;margin-top:50px;padding-top:15px;text-align:cen
 <a class="download" href="https://github.com/aminozuur/pairs/releases/latest/download/Pairs.zip">Download for Mac</a>
 <p class="small">Free · 184 KB · macOS 15 or later · Apple Silicon</p>
 
+<div class="demos">
 <p class="demo"><kbd>(</kbd><span>&rarr;</span><span class="out">(<span class="cursor"></span>)</span></p>
+<p class="demo q"><kbd>"</kbd><span>&rarr;</span><span class="out">“<span class="cursor"></span>”</span></p>
+</div>
 
 <p>You know how code editors automatically close brackets the moment you hit the opening bracket on your keyboard? I wanted that same thing across macOS, anywhere I typed. So I built Pairs. It closes round and square brackets, braces and quotes in every app on your Mac, wherever you type. Type the closing bracket yourself and Pairs simply steps over it, so you never end up with two. Press Backspace right after an opening bracket and both halves disappear.</p>
 
