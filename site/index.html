@@ -15,9 +15,11 @@ body{text-align:justify;width:600px;max-width:85%;margin:50px auto;font-size:120
 @media (width>=1024px){body{width:750px;font-size:150%}}
 ::selection{text-shadow:1px 1px #fff;background:#fff0f5}
 img{max-width:100%;height:auto}
-.top{text-align:center}
-.top img{width:128px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
-h1{font-family:Inter;font-weight:900;letter-spacing:5px;text-align:center;line-height:100%;margin:20px 0 10px}
+.top{display:flex;justify-content:center;align-items:center;gap:.4em;margin:30px 0 10px}
+.top img{width:1.6em;filter:drop-shadow(0 3px 8px rgba(0,0,0,.18))}
+h1{font-family:Inter;font-weight:900;letter-spacing:5px;line-height:100%;margin:0 -5px 0 0}
+.top{font-size:2em}
+.top h1{font-size:1em}
 .sub{text-align:center;font-style:italic;font-weight:bold;font-size:125%;line-height:140%;text-wrap:balance;margin:0 0 30px}
 .download{text-align:center;text-shadow:1px 1px #fff;background:#fff0f5;width:fit-content;margin:0 auto;padding:6px 26px;font-weight:700;text-decoration:none;color:#000;display:block}
 .download:hover{background:#ffe4ee}
@@ -36,8 +38,7 @@ footer{border-top:1px solid gray;margin-top:50px;padding-top:15px;text-align:cen
 </head>
 <body>
 
-<div class="top"><img src="icon.png" alt="Pairs app icon"></div>
-<h1>PAIRS</h1>
+<div class="top"><img src="icon.png" alt="Pairs app icon"><h1>PAIRS</h1></div>
 <p class="sub">Auto-close quotes and brackets, everywhere you type, systemwide.</p>
 
 <a class="download" href="https://github.com/aminozuur/pairs/releases/latest/download/Pairs.zip">Download for Mac</a>
