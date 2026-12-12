@@ -106,13 +106,7 @@ struct Tile: View {
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
                tint: isOn ? Color.green.opacity(0.28) : nil, interactive: true, clear: true)
-        // Bright top edge, like light catching the glass.
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.05)],
-                                             startPoint: .top, endPoint: .bottom), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .glassEdge(RoundedRectangle(cornerRadius: 18, style: .continuous))
         // Soft green glow when chosen.
         .shadow(color: isOn ? Color.green.opacity(0.35) : .black.opacity(0.06), radius: isOn ? 10 : 6, y: 2)
         // Hover: and its edge a little sharper.

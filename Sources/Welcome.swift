@@ -26,6 +26,17 @@ extension View {
     }
 }
 
+extension View {
+    // Bright top edge, like light catching the glass.
+    func glassEdge<S: InsettableShape>(_ shape: S) -> some View {
+        overlay {
+            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.05)],
+                                              startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
 @available(macOS 26.0, *)
 enum GlassStyle {
     static func make(tint: Color?, interactive: Bool, clear: Bool = false) -> Glass {
@@ -149,7 +160,8 @@ struct Demo: View {
                 .font(.system(size: 40, weight: .medium, design: .serif))
             }
             .frame(width: 160, height: 66)
-            .glass(in: Capsule())
+            .glass(in: Capsule(), clear: true)
+            .glassEdge(Capsule())
         }
         .onReceive(timer) { _ in
             // Next key appears and the field empties; then the key is pressed and the text appears.
@@ -175,7 +187,9 @@ struct WelcomeView: View {
 
     var body: some View {
         ZStack {
-            Backdrop().ignoresSafeArea()
+            Backdrop(liquid: true).ignoresSafeArea()
+            // A light wash (dark in Dark Mode), so text stays readable over dark windows behind.
+            Color(nsColor: .windowBackgroundColor).opacity(0.55).ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Image(nsImage: NSApp.applicationIconImage)
@@ -237,7 +251,9 @@ struct WelcomeView: View {
                 .font(.headline)
                 .padding(.horizontal, 24)
                 .frame(height: 50)
-                .glass(in: Capsule(), tint: .green.opacity(0.25))
+                .glass(in: Capsule(), tint: .green.opacity(0.28), clear: true)
+                .glassEdge(Capsule())
+                .shadow(color: .green.opacity(0.35), radius: 10, y: 2)
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
         } else {
             VStack(spacing: 12) {
