@@ -251,9 +251,9 @@ struct WelcomeView: View {
                 .font(.headline)
                 .padding(.horizontal, 24)
                 .frame(height: 50)
-                .glass(in: Capsule(), tint: .green.opacity(0.28), clear: true)
+                .glass(in: Capsule(), tint: Color.white.opacity(0.45), clear: true)
                 .glassEdge(Capsule())
-                .shadow(color: .green.opacity(0.35), radius: 10, y: 2)
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
         } else {
             VStack(spacing: 12) {

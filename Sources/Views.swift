@@ -105,10 +105,10 @@ struct Tile: View {
         }
         .buttonStyle(.plain)
         .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-               tint: isOn ? Color.green.opacity(0.28) : nil, interactive: true, clear: true)
+               tint: isOn ? Color.white.opacity(0.45) : nil, interactive: true, clear: true)
         .glassEdge(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        // Soft green glow when chosen.
-        .shadow(color: isOn ? Color.green.opacity(0.35) : .black.opacity(0.06), radius: isOn ? 10 : 6, y: 2)
+        // Chosen tiles are brighter glass with a slightly deeper shadow; the only colour is the check or dot.
+        .shadow(color: .black.opacity(isOn ? 0.12 : 0.05), radius: isOn ? 8 : 5, y: 2)
         // Hover: and its edge a little sharper.
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
