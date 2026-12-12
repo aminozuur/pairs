@@ -224,8 +224,17 @@ struct SettingsView: View {
                     .scrollIndicators(.automatic)
 
                     HStack {
-                        Button(action: addApp) { Label("Add App", systemImage: "plus") }
-                            .glassButton()
+                        Button(action: addApp) {
+                            Label("Add App", systemImage: "plus")
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        // Same white glass as the chosen tiles.
+                        .glass(in: Capsule(), tint: Color.white.opacity(0.45), interactive: true, clear: true)
+                        .glassEdge(Capsule())
+                        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
                         Spacer()
                         Button("Reset list") {
                             withAnimation(.snappy) { settings.excludedApps = Settings.defaultExcludedApps }
