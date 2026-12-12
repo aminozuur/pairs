@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pairs: auto-close quotes and brackets on your Mac</title>
+<meta name="description" content="A tiny free Mac app that auto-closes quotes and brackets, everywhere you type, systemwide.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" rel="stylesheet">
+<style>
+/* Same look as eftegarie.com: Times, white page, narrow column, pink highlights. */
+body{text-align:justify;width:600px;max-width:85%;margin:50px auto;font-size:120%;line-height:160%;background:#fff;color:#000}
+@media (width>=1024px){body{width:750px;font-size:150%}}
+::selection{text-shadow:1px 1px #fff;background:#fff0f5}
+img{max-width:100%;height:auto}
+.top{text-align:center}
+.top img{width:128px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+h1{font-family:Inter;font-weight:900;letter-spacing:5px;text-align:center;line-height:100%;margin:20px 0 10px}
+.sub{text-align:center;font-style:italic;margin:0 0 30px}
+.download{text-align:center;text-shadow:1px 1px #fff;background:#fff0f5;width:fit-content;margin:0 auto;padding:6px 26px;font-weight:700;text-decoration:none;color:#000;display:block}
+.download:hover{background:#ffe4ee}
+.small{text-align:center;color:gray;font-size:80%;margin-top:8px}
+h2{font-size:100%;margin:40px 0 5px}
+.demo{text-align:center;font-size:150%;margin:30px 0}
+.demo kbd{font-family:inherit;border:1px solid #ccc;border-bottom-width:3px;border-radius:6px;padding:0 10px;background:#fafafa}
+.cursor{display:inline-block;width:2px;height:1em;background:#2f6bff;vertical-align:-2px;margin:0 1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.shot{text-align:center;margin:30px 0}
+.shot img{width:460px}
+footer{border-top:1px solid gray;margin-top:50px;padding-top:15px;text-align:center;font-size:85%}
+</style>
+</head>
+<body>
+
+<div class="top"><img src="icon.png" alt="Pairs app icon"></div>
+<h1>PAIRS</h1>
+<p class="sub">Auto-close quotes and brackets, everywhere you type, systemwide.</p>
+
+<a class="download" href="https://github.com/aminozuur/pairs/releases/latest/download/Pairs.zip">Download for Mac</a>
+<p class="small">Free · 184 KB · macOS 15 or later · Apple Silicon</p>
+
+<p class="demo"><kbd>(</kbd> &rarr; (<span class="cursor"></span>)</p>
+
+<p>Type <b>(</b> and Pairs adds the <b>)</b> for you, with the cursor in between. It does the same for square brackets, braces and quotes, in every app on your Mac: Notes, Mail, Slack, your browser, anywhere you type. Type the closing bracket yourself and Pairs simply steps over it, so you never end up with two. Press Backspace right after an opening bracket and both halves disappear.</p>
+
+<p>Pick your quotes: curly “like this”, straight "like this", German „like this“ or French «&nbsp;like this&nbsp;». Code editors and terminals already close brackets themselves, so Pairs stays out of their way, and you can switch it off in any other app from the menu bar.</p>
+
+<div class="shot"><img src="settings.png" alt="Pairs settings window"></div>
+
+<h2>Installing</h2>
+<p>Unzip the download, move Pairs to your Applications folder and open it. Because Pairs is not notarized by Apple, macOS will first refuse to open it: go to System Settings, then Privacy &amp; Security, scroll down and click <i>Open Anyway</i>. Then click <i>Allow Keyboard Access</i> in the welcome window and switch Pairs on in the Accessibility list. You only do this once.</p>
+
+<h2>Privacy</h2>
+<p>Pairs needs Accessibility access to see which key you just pressed. It only looks at that one key, keeps nothing, and never connects to the internet. The code is open, so you can check this yourself.</p>
+
+<footer>
+<a href="https://github.com/aminozuur/pairs">Source code on GitHub</a> · MIT License · Made by <a href="https://eftegarie.com">eftegarie.com</a>
+</footer>
+
+</body>
+</html>
