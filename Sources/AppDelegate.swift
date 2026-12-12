@@ -95,8 +95,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if let app = frontApp, let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier {
             let name = app.localizedName ?? id
-            let off = item("Off in \(name)", #selector(toggleThisApp), key: "")
-            off.state = settings.isExcluded(id) ? .on : .off
+            // Says what clicking does, so no checkmark is needed.
+            let verb = settings.isExcluded(id) ? "Turn On" : "Turn Off"
+            let off = item("\(verb) in \(name)", #selector(toggleThisApp), key: "")
             off.isEnabled = settings.enabled
             off.representedObject = id
             menu.addItem(off)
