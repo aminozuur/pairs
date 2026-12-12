@@ -16,6 +16,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
 $SWIFTC -O Sources/*.swift -o "$APP/Contents/MacOS/Pairs"
+# Remove debug names (smaller app). Signing below happens after this.
+strip -x "$APP/Contents/MacOS/Pairs"
 
 # App icon from Resources/icon-1024.png (redraw it with Scripts/make-icon.swift).
 ICONSET=build/AppIcon.iconset
