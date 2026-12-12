@@ -4,7 +4,7 @@
 
 <p align="center">Auto-close quotes and brackets, everywhere you type, systemwide.</p>
 
-Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the same for `[ ]`, `{ }` and quotes, in every app on your Mac: Notes, Mail, Slack, your browser, anywhere.
+Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the same for `[ ]`, `{ }` and quotes, in every app on your Mac, wherever you type.
 
 <p align="center"><img src="docs/settings.png" width="460" alt="Pairs settings"></p>
 
