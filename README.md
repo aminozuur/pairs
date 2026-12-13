@@ -6,6 +6,12 @@
 
 Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the same for `[ ]`, `{ }` and quotes, in every app on your Mac, wherever you type.
 
+
+
+https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
+
+
+
 <p align="center"><img src="docs/settings.png" width="460" alt="Pairs settings"></p>
 
 ## What it does
