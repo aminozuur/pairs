@@ -34,6 +34,8 @@ h2+p{margin-top:0}
 .demo kbd{display:inline-block;text-align:center;font:400 .7em -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;width:2.3em;height:2.3em;line-height:2.3em;color:rgba(255,255,255,.92);background:linear-gradient(#4a4a4e,#38383b);border-radius:.42em;margin-bottom:.27em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.25),0 .14em 0 #1e1e20,0 .27em 0 #0b0b0c,0 .35em .55em rgba(0,0,0,.35)}
 .cursor{display:inline-block;width:2px;height:1.05em;background:#2f6bff;vertical-align:-.2em;margin:0 3px 0 4px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+.video{margin:40px auto;max-width:520px}
+.video video{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 12px 28px rgba(0,0,0,.18)}
 .shot{text-align:center;margin:40px 0}
 .shot img{width:460px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12)) drop-shadow(0 12px 28px rgba(0,0,0,.22))}
 footer{border-top:1px solid gray;margin-top:50px;padding-top:15px;text-align:center;font-size:85%}
@@ -51,6 +53,7 @@ footer{border-top:1px solid gray;margin-top:50px;padding-top:15px;text-align:cen
 <p class="demo"><kbd>(</kbd><span>&rarr;</span><span class="out">(<span class="cursor"></span>)</span></p>
 <p class="demo q"><kbd>"</kbd><span>&rarr;</span><span class="out">“<span class="cursor"></span>”</span></p>
 </div>
+<div class="video"><video src="pairs-demo.mp4" autoplay muted loop playsinline controls preload="auto" aria-label="Pairs demo: brackets and quotes closing by themselves in a code editor and in TextEdit"></video></div>
 
 <p>You know how code editors automatically close brackets the moment you hit the opening bracket on your keyboard? I wanted that same thing across macOS, anywhere I typed. So I built Pairs. It closes round and square brackets, braces and quotes in every app on your Mac, wherever you type. If you type the closing bracket anyway, Pairs skips over the one it added, so you never get two. Press Backspace right after an opening bracket and both halves disappear.</p>
 
