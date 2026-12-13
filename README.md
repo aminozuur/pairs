@@ -8,7 +8,7 @@ Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the
 
 
 
-https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
+<p align="center"><video src="https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6" width="520" controls></video></p>
 
 
 
