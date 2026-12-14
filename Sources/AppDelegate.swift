@@ -24,6 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
+        // ⌘W closes Pairs windows (menu bar apps have no File menu to provide it).
+        let main = NSMenu()
+        let window = NSMenuItem()
+        window.submenu = NSMenu()
+        window.submenu?.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        main.addItem(window)
+        NSApp.mainMenu = main
+
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] note in
