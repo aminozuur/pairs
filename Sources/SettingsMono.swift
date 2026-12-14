@@ -52,10 +52,15 @@ struct MonoSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header: a thin line, PAIRS large and bold, a thin line.
-            HStack(spacing: 14) {
-                Rectangle().fill(dim).frame(height: 1.5)
-                Text("PAIRS").font(.system(size: 24, weight: .bold, design: .monospaced)).foregroundStyle(ink)
-                Rectangle().fill(dim).frame(height: 1.5)
+            HStack(spacing: 10) {
+                Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
+                // PAIRS inside everything the app closes: (“[{ PAIRS }]”)
+                (Text("(“[{ ").foregroundStyle(dim)
+                 + Text("PAIRS").fontWeight(.bold).foregroundStyle(ink)
+                 + Text(" }]”)").foregroundStyle(dim))
+                    .font(.system(size: 22, design: .monospaced))
+                    .fixedSize()
+                Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
             }
             .frame(width: charWidth * CGFloat(monoWidth))
             gap
@@ -66,14 +71,14 @@ struct MonoSettingsView: View {
             gap
 
             Group {
-                heading("CLOSE THESE FOR ME")
+                heading("CLOSE THESE FOR ME:")
                 check("“ ”  QUOTES", \.doubleQuotes)
                 check("( )  ROUND", \.parens)
                 check("[ ]  SQUARE", \.brackets)
                 check("{ }  BRACES", \.braces)
                 gap
 
-                heading("QUOTE STYLE")
+                heading("QUOTE STYLE:")
                 ForEach(styles, id: \.0) { style, sample, name in
                     let on = settings.quoteStyle == style
                     MonoRow(action: { settings.quoteStyle = style }) {
@@ -85,7 +90,7 @@ struct MonoSettingsView: View {
                 }
                 gap
 
-                heading("OFF IN THESE APPS")
+                heading("OFF IN THESE APPS:")
                 if installedExcluded.isEmpty { Text("NONE").foregroundStyle(dim) }
                 ForEach(installedExcluded, id: \.self) { id in
                     MonoRow(action: { settings.setExcluded(id, false) }) {
