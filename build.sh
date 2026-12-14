@@ -29,6 +29,8 @@ rm -rf "$ICONSET" && mkdir -p "$ICONSET"
 cp Resources/icon-1024.png "$ICONSET/icon_512x512@2x.png"
 sips -z 64 64 Resources/icon-1024.png --out "$ICONSET/icon_32x32@2x.png" >/dev/null
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+# Click sound for the Settings window (same as stooocks.com).
+cp Resources/click.wav "$APP/Contents/Resources/click.wav"
 
 # Stable signature, so the Accessibility permission survives rebuilds.
 codesign --force --sign - --identifier "$ID" --requirements "=designated => identifier \"$ID\"" "$APP"

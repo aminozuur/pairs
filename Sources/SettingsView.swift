@@ -31,7 +31,7 @@ private struct MonoRow<Label: View>: View {
     @State private var hovering = false
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { ClickSound.play(); action() }) {
             label
                 .brightness(hovering ? 0.35 : 0) // dimmed lines stay readable on the blue
                 .frame(maxWidth: .infinity, alignment: .leading)
