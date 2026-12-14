@@ -34,7 +34,7 @@ Requires macOS 15 or later on an Apple Silicon Mac.
 
 ## Privacy
 
-Pairs needs Accessibility access to see which key you just pressed. It only looks at that one key, keeps nothing, and never connects to the internet.
+Pairs works entirely on your Mac. It never connects to the internet, stores nothing, and the code is open source.
 
 ## Uninstall
 
