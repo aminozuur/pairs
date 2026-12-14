@@ -104,11 +104,8 @@ struct SettingsView: View {
                 ForEach(styles, id: \.0) { style, sample, name in
                     let on = settings.quoteStyle == style
                     MonoRow(action: { settings.quoteStyle = style }) {
-                        HStack(spacing: 0) {
-                            // Chosen: green dot, bright line. Others: hollow dot, dimmed.
-                            Text(on ? "●" : "○").foregroundStyle(on ? green : off)
-                            Text(" \(sample)  \(name)").foregroundStyle(on ? ink : off)
-                        }
+                        // Chosen: bright line, green dot at the right end. Others: dimmed, hollow dot.
+                        leader("\(sample)  \(name)", on ? "●" : "○", leftColor: on ? ink : off, rightColor: on ? green : off)
                     }
                 }
                 gap
