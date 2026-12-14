@@ -37,9 +37,10 @@ h2+p{margin-top:0}
 .video{margin:40px auto;max-width:520px;position:relative;cursor:pointer}
 .video video{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 12px 28px rgba(0,0,0,.18)}
 .video .play{position:absolute;inset:0;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:inherit}
-.video .play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
-.video:hover .play span,.video:hover .play b{background:#000}
-.video .play b{font-weight:normal;font-size:15px;color:#fff;background:rgba(0,0,0,.75);padding:5px 12px;border-radius:999px}
+.video .play span,.video .play b{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.video .play span{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.video:hover .play span,.video:hover .play b{background:rgba(0,0,0,.62)}
+.video .play b{font-weight:normal;font-size:15px;color:#fff;padding:5px 12px;border-radius:999px}
 .video .play[hidden]{display:none}
 .video .play svg{width:34px;height:34px;margin-left:6px;fill:#fff}
 .shot{text-align:center;margin:40px 0}
