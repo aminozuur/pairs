@@ -18,10 +18,15 @@ private func mono(_ size: CGFloat = fontSize) -> Font { .system(size: size, desi
 // Width of one character, so an app icon takes exactly 3 characters of the line.
 private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)]).width
 
-// "LEFT ........ RIGHT", filled with dots to the full line width.
-private func dots(_ left: String, _ right: String, width: Int = monoWidth) -> String {
+private let lineColor = Color(white: 0.23) // the thin line between a name and its [ON]
+
+// "LEFT ──────── RIGHT": a thin dark line fills the space to the full line width.
+private func leader(_ left: String, _ right: String, width: Int = monoWidth,
+                    leftColor: Color, rightColor: Color) -> Text {
     let fill = max(2, width - left.count - right.count - 2)
-    return left + " " + String(repeating: ".", count: fill) + " " + right
+    return Text(left + " ").foregroundStyle(leftColor)
+        + Text(String(repeating: "─", count: fill)).foregroundStyle(lineColor)
+        + Text(" " + right).foregroundStyle(rightColor)
 }
 
 // A whole line you can click; it lights up under the mouse.
@@ -85,7 +90,7 @@ struct SettingsView: View {
             gap
 
             MonoRow(action: { settings.enabled.toggle() }) {
-                onOff(dots("AUTO-CLOSE", settings.enabled ? "[ON]" : "[OFF]"), settings.enabled)
+                onOff("AUTO-CLOSE", settings.enabled)
             }
             gap
 
@@ -120,11 +125,10 @@ struct SettingsView: View {
                             MonoRow(action: { settings.setExcluded(id, false) }) { hovering in
                                 // Under the mouse, [×] becomes a salmon [REMOVE].
                                 let tag = hovering ? "[REMOVE]" : "[×]"
-                                let line = dots(appName(id), tag, width: monoWidth - 3)
                                 HStack(spacing: 0) {
                                     appIcon(id).frame(width: charWidth * 3, alignment: .leading)
-                                    Text(String(line.dropLast(tag.count))).foregroundStyle(ink)
-                                    Text(tag).foregroundStyle(hovering ? salmon : ink)
+                                    leader(appName(id), tag, width: monoWidth - 3,
+                                           leftColor: ink, rightColor: hovering ? salmon : ink)
                                 }
                                 .frame(height: appRowHeight)
                             }
@@ -156,7 +160,7 @@ struct SettingsView: View {
                 startAtLogin.toggle()
                 LoginItem.set(startAtLogin)
             }) {
-                onOff(dots("OPEN AT LOGIN", startAtLogin ? "[ON]" : "[OFF]"), startAtLogin)
+                onOff("OPEN AT LOGIN", startAtLogin)
             }
             gap
 
@@ -190,20 +194,15 @@ struct SettingsView: View {
     private func heading(_ s: String) -> some View { Text(s).foregroundStyle(dim) }
 
 
-    // Line text in ink, with the [ON]/[OFF] at the end in green or grey.
-    // Every switch: bright line with a green [ON], or a dimmed line with a salmon [OFF].
-    private func onOff(_ line: String, _ on: Bool) -> some View {
-        let tag = on ? "[ON]" : "[OFF]"
-        return HStack(spacing: 0) {
-            Text(String(line.dropLast(tag.count))).foregroundStyle(on ? ink : off)
-            Text(tag).foregroundStyle(on ? green : salmon)
-        }
+    // Every switch: bright name with a green [ON], or a dimmed name with a salmon [OFF].
+    private func onOff(_ label: String, _ on: Bool) -> some View {
+        leader(label, on ? "[ON]" : "[OFF]", leftColor: on ? ink : off, rightColor: on ? green : salmon)
     }
 
     private func check(_ label: String, _ key: ReferenceWritableKeyPath<Settings, Bool>) -> some View {
         let on = settings[keyPath: key]
         return MonoRow(action: { settings[keyPath: key].toggle() }) {
-            onOff(dots(label, on ? "[ON]" : "[OFF]"), on)
+            onOff(label, on)
         }
     }
 
