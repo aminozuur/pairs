@@ -33,6 +33,7 @@ private struct MonoRow<Label: View>: View {
     var body: some View {
         Button(action: action) {
             label
+                .brightness(hovering ? 0.35 : 0) // dimmed lines stay readable on the blue
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(hovering ? Color(red: 0, green: 0, blue: 0xAA / 255.0) : .clear) // MS-DOS blue
                 .contentShape(Rectangle())
