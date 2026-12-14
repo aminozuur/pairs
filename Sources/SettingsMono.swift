@@ -10,6 +10,8 @@ private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
 private let salmon = Color(hex: 0xF0917A) // same pastel salmon as "Paused everywhere" in the normal settings
 
 private let fontSize: CGFloat = 18 // was 14; about 30% larger
+private let appRowHeight: CGFloat = 24
+private let maxAppRows = 5
 private func mono(_ size: CGFloat = fontSize) -> Font { .system(size: size, design: .monospaced) }
 // Width of one character, so an app icon takes exactly 3 characters of the line.
 private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)]).width
@@ -94,15 +96,24 @@ struct MonoSettingsView: View {
 
                 heading("OFF IN THESE APPS:")
                 if installedExcluded.isEmpty { Text("NONE").foregroundStyle(dim) }
-                ForEach(installedExcluded, id: \.self) { id in
-                    MonoRow(action: { settings.setExcluded(id, false) }) {
-                        HStack(spacing: 0) {
-                            appIcon(id).frame(width: charWidth * 3, alignment: .leading)
-                            Text(dots(appName(id), "[×]", width: monoWidth - 3)).foregroundStyle(ink)
+                // Scrolls after 5 apps, so the window stays short enough for a 13-inch screen.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(installedExcluded, id: \.self) { id in
+                            MonoRow(action: { settings.setExcluded(id, false) }) {
+                                HStack(spacing: 0) {
+                                    appIcon(id).frame(width: charWidth * 3, alignment: .leading)
+                                    Text(dots(appName(id), "[×]", width: monoWidth - 3)).foregroundStyle(ink)
+                                }
+                                .frame(height: appRowHeight)
+                            }
+                            .help("Turn Pairs back on in this app")
                         }
                     }
-                    .help("Turn Pairs back on in this app")
                 }
+                .frame(width: charWidth * CGFloat(monoWidth),
+                       height: CGFloat(min(installedExcluded.count, maxAppRows)) * appRowHeight)
+                .scrollIndicators(installedExcluded.count > maxAppRows ? .visible : .hidden)
                 HStack(spacing: 0) {
                     MonoRow(action: { pickAppsToExclude(settings) }) {
                         Text("[+ ADD APP]").foregroundStyle(ink)
@@ -144,7 +155,7 @@ struct MonoSettingsView: View {
         .lineSpacing(0)
         .fixedSize()
         .padding(.horizontal, 56)
-        .padding(.top, 28) // the window already keeps about 28 pt free for the close button
+        .padding(.top, 12) // plus the ~28 pt the window keeps free for the close button, so top and bottom match
         .padding(.bottom, 46)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
