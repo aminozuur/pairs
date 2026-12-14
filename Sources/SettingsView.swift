@@ -147,7 +147,6 @@ struct SettingsView: View {
             }
             .opacity(settings.enabled ? 1 : 0.4)
 
-            Text(String(repeating: "_", count: monoWidth)).foregroundStyle(dim)
             gap
 
             MonoRow(action: {
