@@ -59,11 +59,9 @@ struct SettingsView: View {
             // Header: a thin line, PAIRS large and bold, a thin line.
             HStack(spacing: 10) {
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
-                // PAIRS inside everything the app closes: (“[{ PAIRS }]”)
-                (Text("(“[{ ").foregroundStyle(dim)
-                 + Text("PAIRS").fontWeight(.bold).foregroundStyle(ink)
-                 + Text(" }]”)").foregroundStyle(dim))
-                    .font(.system(size: 29, design: .monospaced))
+                Text("PAIRS")
+                    .font(.system(size: 29, weight: .bold, design: .monospaced))
+                    .foregroundStyle(ink)
                     .fixedSize()
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
             }
