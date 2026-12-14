@@ -92,8 +92,9 @@ struct SettingsView: View {
                     let on = settings.quoteStyle == style
                     MonoRow(action: { settings.quoteStyle = style }) {
                         HStack(spacing: 0) {
-                            Text(on ? "(•)" : "( )").foregroundStyle(on ? green : ink)
-                            Text(" \(sample)  \(name)").foregroundStyle(ink)
+                            // Chosen: green dot, bright line. Others: hollow dot, dimmed.
+                            Text(on ? "●" : "○").foregroundStyle(on ? green : off)
+                            Text(" \(sample)  \(name)").foregroundStyle(on ? ink : off)
                         }
                     }
                 }
