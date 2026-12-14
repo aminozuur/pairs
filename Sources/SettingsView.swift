@@ -18,15 +18,12 @@ private func mono(_ size: CGFloat = fontSize) -> Font { .system(size: size, desi
 // Width of one character, so an app icon takes exactly 3 characters of the line.
 private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)]).width
 
-private let lineColor = Color(white: 0.23) // the thin line between a name and its [ON]
-
-// "LEFT ──────── RIGHT": a thin dark line fills the space to the full line width.
+// "LEFT           RIGHT": spaces push the tag to the end of the line.
 private func leader(_ left: String, _ right: String, width: Int = monoWidth,
                     leftColor: Color, rightColor: Color) -> Text {
-    let fill = max(2, width - left.count - right.count - 2)
-    return Text(left + " ").foregroundStyle(leftColor)
-        + Text(String(repeating: "─", count: fill)).foregroundStyle(lineColor)
-        + Text(" " + right).foregroundStyle(rightColor)
+    let fill = max(1, width - left.count - right.count)
+    return Text(left + String(repeating: " ", count: fill)).foregroundStyle(leftColor)
+        + Text(right).foregroundStyle(rightColor)
 }
 
 // A whole line you can click; it lights up under the mouse.
