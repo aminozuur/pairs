@@ -56,16 +56,11 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Header: a thin line, PAIRS large and bold, a thin line.
-            HStack(spacing: 8) {
-                Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
-                Text("PAIRS")
-                    .font(.system(size: 23, weight: .bold, design: .monospaced))
-                    .foregroundStyle(ink)
-                    .fixedSize()
-                Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
-            }
-            .frame(width: charWidth * CGFloat(monoWidth))
+            // Header: PAIRS, large and bold, centered.
+            Text("PAIRS")
+                .font(.system(size: 23, weight: .bold, design: .monospaced))
+                .foregroundStyle(ink)
+                .frame(width: charWidth * CGFloat(monoWidth))
             // Tagline under the header.
             Text("A TINY MACOS APP THAT AUTO-CLOSES QUOTES AND BRACKETS, EVERYWHERE YOU TYPE, SYSTEMWIDE.")
                 .foregroundStyle(dim)
