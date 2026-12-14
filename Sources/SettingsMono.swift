@@ -9,9 +9,10 @@ private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
 private let salmon = Color(hex: 0xF0917A) // same pastel salmon as "Paused everywhere" in the normal settings
 
-private func mono(_ size: CGFloat = 14) -> Font { .system(size: size, design: .monospaced) }
+private let fontSize: CGFloat = 18 // was 14; about 30% larger
+private func mono(_ size: CGFloat = fontSize) -> Font { .system(size: size, design: .monospaced) }
 // Width of one character, so an app icon takes exactly 3 characters of the line.
-private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)]).width
+private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)]).width
 
 // "LEFT ........ RIGHT", filled with dots to the full line width.
 private func dots(_ left: String, _ right: String, width: Int = monoWidth) -> String {
@@ -59,7 +60,7 @@ struct MonoSettingsView: View {
                 (Text("(“[{ ").foregroundStyle(dim)
                  + Text("PAIRS").fontWeight(.bold).foregroundStyle(ink)
                  + Text(" }]”)").foregroundStyle(dim))
-                    .font(.system(size: 22, design: .monospaced))
+                    .font(.system(size: 29, design: .monospaced))
                     .fixedSize()
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
             }
@@ -142,14 +143,14 @@ struct MonoSettingsView: View {
         .font(mono())
         .lineSpacing(0)
         .fixedSize()
-        .padding(.horizontal, 40)
-        .padding(.top, 14) // the window already keeps about 28 pt free for the close button
-        .padding(.bottom, 32)
+        .padding(.horizontal, 56)
+        .padding(.top, 28) // the window already keeps about 28 pt free for the close button
+        .padding(.bottom, 46)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
     }
 
-    private var gap: some View { Spacer().frame(height: 14) }
+    private var gap: some View { Spacer().frame(height: 18) }
 
     private func heading(_ s: String) -> some View { Text(s).foregroundStyle(dim) }
 
@@ -177,7 +178,7 @@ struct MonoSettingsView: View {
         let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
         return Image(nsImage: url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage())
             .resizable()
-            .frame(width: 18, height: 18)
+            .frame(width: 23, height: 23)
     }
 
     private func appName(_ id: String) -> String {
