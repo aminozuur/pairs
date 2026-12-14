@@ -56,4 +56,14 @@ sync
 hdiutil detach "/Volumes/$VOL" -quiet
 hdiutil convert -quiet "$RW" -format ULMO -o "$OUT"
 rm -rf "$STAGE" "$RW"
+
+# Sign the DMG, let Apple check it (notarize), then attach Apple's approval (staple).
+# Needs the "pairs-notary" login once: xcrun notarytool store-credentials pairs-notary ...
+codesign --sign "Developer ID Application: Amin Eftegarie (54WR7RZZJ9)" --timestamp "$OUT"
+if xcrun notarytool history --keychain-profile pairs-notary >/dev/null 2>&1; then
+    xcrun notarytool submit "$OUT" --keychain-profile pairs-notary --wait
+    xcrun stapler staple "$OUT"
+else
+    echo "Not notarized: no pairs-notary login saved yet."
+fi
 echo "Release DMG: $OUT ($(du -k "$OUT" | cut -f1) KB)"

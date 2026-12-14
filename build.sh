@@ -32,8 +32,10 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 # Click sound for the Settings window (same as stooocks.com).
 cp Resources/click.wav "$APP/Contents/Resources/click.wav"
 
-# Stable signature, so the Accessibility permission survives rebuilds.
-codesign --force --sign - --identifier "$ID" --requirements "=designated => identifier \"$ID\"" "$APP"
+# Developer ID signature with the hardened runtime (needed for notarization).
+# Its identity stays the same across rebuilds, so the Accessibility permission survives.
+SIGN="Developer ID Application: Amin Eftegarie (54WR7RZZJ9)"
+codesign --force --options runtime --timestamp --sign "$SIGN" --identifier "$ID" "$APP"
 pkill -x Pairs 2>/dev/null || true
 rm -rf ~/Applications/Pairs.app
 cp -R "$APP" ~/Applications/Pairs.app
