@@ -163,7 +163,7 @@ struct SettingsView: View {
         .lineSpacing(0)
         .fixedSize()
         .padding(.horizontal, 56)
-        .padding(.top, 12) // plus the ~28 pt the window keeps free for the close button, so top and bottom match
+        .padding(.top, 18) // plus the ~28 pt the window keeps free for the close button: PAIRS starts 56 pt from the top, like the sides
         .padding(.bottom, 46)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
