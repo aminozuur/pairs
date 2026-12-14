@@ -77,7 +77,7 @@ struct MonoSettingsView: View {
             Group {
                 heading("CLOSE THESE FOR ME:")
                 check("“ ”  DOUBLE QUOTES", \.doubleQuotes)
-                check("( )  ROUND BRACKETS", \.parens)
+                check("( )  PARENTHESES", \.parens)
                 check("[ ]  SQUARE BRACKETS", \.brackets)
                 check("{ }  CURLY BRACES", \.braces)
                 check("` `  BACKTICKS", \.backticks)
