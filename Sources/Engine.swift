@@ -81,7 +81,10 @@ final class PairEngine {
         let top = stack.last?.closer
         let style = options.style
         switch c {
-        case "(" where options.parens: return pair("(", ")")
+        case "(" where options.parens:
+            // A sad face :( ;( =( is not a bracket, and chat apps turn it into an emoji.
+            if let l = lastChar, ":;=".contains(l) { return typed(c) }
+            return pair("(", ")")
         case "[" where options.brackets: return pair("[", "]")
         case "{" where options.braces: return pair("{", "}")
         case ")", "]", "}":
