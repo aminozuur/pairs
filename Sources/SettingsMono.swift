@@ -51,7 +51,13 @@ struct MonoSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(stars(" PAIRS ")).foregroundStyle(ink)
+            // Header: a thin line, PAIRS large and bold, a thin line.
+            HStack(spacing: 14) {
+                Rectangle().fill(dim).frame(height: 1.5)
+                Text("PAIRS").font(.system(size: 24, weight: .bold, design: .monospaced)).foregroundStyle(ink)
+                Rectangle().fill(dim).frame(height: 1.5)
+            }
+            .frame(width: charWidth * CGFloat(monoWidth))
             gap
 
             MonoRow(action: { settings.enabled.toggle() }) {
@@ -141,11 +147,6 @@ struct MonoSettingsView: View {
 
     private func heading(_ s: String) -> some View { Text(s).foregroundStyle(dim) }
 
-    private func stars(_ title: String) -> String {
-        let side = (monoWidth - title.count) / 2
-        let left = String(repeating: "*", count: side)
-        return left + title + String(repeating: "*", count: monoWidth - side - title.count)
-    }
 
     // Line text in ink, with the [ON]/[OFF] at the end in green or grey.
     private func onOff(_ line: String, _ on: Bool) -> some View {
