@@ -26,6 +26,18 @@ final class Permission: ObservableObject {
         watch()
     }
 
+    // Opens the Accessibility page straight away, without the system alert (its default button is Deny).
+    // A failed key-tap attempt first puts Pairs in the list there, so the user only has to switch it on.
+    func openSettingsDirectly() {
+        if let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+                                        eventsOfInterest: 1 << CGEventType.keyDown.rawValue,
+                                        callback: { _, _, event, _ in Unmanaged.passUnretained(event) }, userInfo: nil) {
+            CFMachPortInvalidate(port)
+        }
+        openSettings()
+        watch()
+    }
+
     func openSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }

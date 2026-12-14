@@ -67,7 +67,6 @@ struct SettingsView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var permission: Permission
     @State private var startAtLogin = LoginItem.isOn
-    @State private var askedOnce = false
 
     private var installedExcluded: [String] {
         settings.excludedApps.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
@@ -101,8 +100,7 @@ struct SettingsView: View {
                 // A salmon box around it; the box sits outside the text column so the text stays aligned.
                 // The whole box is one button.
                 MonoRow(action: {
-                    // First click: the system alert. After that it no longer shows, so open System Settings.
-                    if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
+                    permission.openSettingsDirectly()
                 }) {
                     VStack(alignment: .leading, spacing: 0) {
                         leader("ACCESSIBILITY", "[ALLOW]", leftColor: salmon, rightColor: salmon)
