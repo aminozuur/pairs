@@ -7,6 +7,7 @@ private let monoWidth = 34 // characters per line
 private let ink = Color(white: 0.93)
 private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
+private let salmon = Color(hex: 0xF0917A) // same pastel salmon as "Paused everywhere" in the normal settings
 
 private func mono(_ size: CGFloat = 14) -> Font { .system(size: size, design: .monospaced) }
 // Width of one character, so an app icon takes exactly 3 characters of the line.
@@ -66,7 +67,7 @@ struct MonoSettingsView: View {
             gap
 
             MonoRow(action: { settings.enabled.toggle() }) {
-                onOff(dots("CLOSING BRACKETS", settings.enabled ? "[ON]" : "[OFF]"), settings.enabled)
+                onOff(dots("AUTO-CLOSE", settings.enabled ? "[ON]" : "[OFF]"), settings.enabled)
             }
             gap
 
@@ -158,7 +159,7 @@ struct MonoSettingsView: View {
         let tag = on ? "[ON]" : "[OFF]"
         return HStack(spacing: 0) {
             Text(String(line.dropLast(tag.count))).foregroundStyle(ink)
-            Text(tag).foregroundStyle(on ? green : dim)
+            Text(tag).foregroundStyle(on ? green : salmon)
         }
     }
 
