@@ -164,6 +164,8 @@ struct SettingsView: View {
         .padding(.bottom, 37)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
+        // Drag anywhere that isn't a clickable line to move the window.
+        .gesture(WindowDragGesture())
     }
 
     private var gap: some View { Spacer().frame(height: 14) }
