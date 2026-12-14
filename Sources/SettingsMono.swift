@@ -9,10 +9,12 @@ private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
 
 private func mono(_ size: CGFloat = 14) -> Font { .system(size: size, design: .monospaced) }
+// Width of one character, so an app icon takes exactly 3 characters of the line.
+private let charWidth = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)]).width
 
 // "LEFT ........ RIGHT", filled with dots to the full line width.
-private func dots(_ left: String, _ right: String) -> String {
-    let fill = max(2, monoWidth - left.count - right.count - 2)
+private func dots(_ left: String, _ right: String, width: Int = monoWidth) -> String {
+    let fill = max(2, width - left.count - right.count - 2)
     return left + " " + String(repeating: ".", count: fill) + " " + right
 }
 
@@ -81,7 +83,10 @@ struct MonoSettingsView: View {
                 if installedExcluded.isEmpty { Text("NONE").foregroundStyle(dim) }
                 ForEach(installedExcluded, id: \.self) { id in
                     MonoRow(action: { settings.setExcluded(id, false) }) {
-                        Text(dots(appName(id), "[×]")).foregroundStyle(ink)
+                        HStack(spacing: 0) {
+                            appIcon(id).frame(width: charWidth * 3, alignment: .leading)
+                            Text(dots(appName(id), "[×]", width: monoWidth - 3)).foregroundStyle(ink)
+                        }
                     }
                     .help("Turn Pairs back on in this app")
                 }
@@ -161,11 +166,18 @@ struct MonoSettingsView: View {
         }
     }
 
+    private func appIcon(_ id: String) -> some View {
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+        return Image(nsImage: url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage())
+            .resizable()
+            .frame(width: 18, height: 18)
+    }
+
     private func appName(_ id: String) -> String {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return id }
         let name = FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
         let upper = name.uppercased()
-        let room = monoWidth - 6
+        let room = monoWidth - 9
         return upper.count > room ? String(upper.prefix(room - 1)) + "…" : upper
     }
 }
