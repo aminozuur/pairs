@@ -1,0 +1,171 @@
+// Test design: the settings as a black monospace "receipt". Opened from the menu (Settings Mono).
+
+import SwiftUI
+import AppKit
+
+private let monoWidth = 34 // characters per line
+private let ink = Color(white: 0.93)
+private let dim = Color(white: 0.5)
+private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
+
+private func mono(_ size: CGFloat = 14) -> Font { .system(size: size, design: .monospaced) }
+
+// "LEFT ........ RIGHT", filled with dots to the full line width.
+private func dots(_ left: String, _ right: String) -> String {
+    let fill = max(2, monoWidth - left.count - right.count - 2)
+    return left + " " + String(repeating: ".", count: fill) + " " + right
+}
+
+// A whole line you can click; it lights up under the mouse.
+private struct MonoRow<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder var label: Label
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            label
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(hovering ? Color.white.opacity(0.12) : .clear)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+    }
+}
+
+struct MonoSettingsView: View {
+    @ObservedObject var settings: Settings
+    @State private var startAtLogin = LoginItem.isOn
+
+    private var installedExcluded: [String] {
+        settings.excludedApps.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
+    }
+
+    private let styles: [(QuoteStyle, String, String)] = [
+        (.curly, "“Hi”", "CURLY"), (.straight, "\"Hi\"", "STRAIGHT"),
+        (.german, "„Hi“", "GERMAN"), (.french, "«Hi»", "FRENCH"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(stars(" PAIRS ")).foregroundStyle(ink)
+            gap
+
+            MonoRow(action: { settings.enabled.toggle() }) {
+                onOff(dots("CLOSING BRACKETS", settings.enabled ? "[ON]" : "[OFF]"), settings.enabled)
+            }
+            gap
+
+            Group {
+                heading("CLOSE THESE FOR ME")
+                check("“ ”  QUOTES", \.doubleQuotes)
+                check("( )  ROUND", \.parens)
+                check("[ ]  SQUARE", \.brackets)
+                check("{ }  BRACES", \.braces)
+                gap
+
+                heading("QUOTE STYLE")
+                ForEach(styles, id: \.0) { style, sample, name in
+                    let on = settings.quoteStyle == style
+                    MonoRow(action: { settings.quoteStyle = style }) {
+                        HStack(spacing: 0) {
+                            Text(on ? "(•)" : "( )").foregroundStyle(on ? green : ink)
+                            Text(" \(sample)  \(name)").foregroundStyle(ink)
+                        }
+                    }
+                }
+                gap
+
+                heading("OFF IN THESE APPS")
+                if installedExcluded.isEmpty { Text("NONE").foregroundStyle(dim) }
+                ForEach(installedExcluded, id: \.self) { id in
+                    MonoRow(action: { settings.setExcluded(id, false) }) {
+                        Text(dots(appName(id), "[×]")).foregroundStyle(ink)
+                    }
+                    .help("Turn Pairs back on in this app")
+                }
+                HStack(spacing: 0) {
+                    MonoRow(action: { pickAppsToExclude(settings) }) {
+                        Text("[+ ADD APP]").foregroundStyle(ink)
+                    }
+                    .fixedSize()
+                    Spacer()
+                    MonoRow(action: { settings.excludedApps = Settings.defaultExcludedApps }) {
+                        Text("RESET LIST").foregroundStyle(dim)
+                    }
+                    .fixedSize()
+                }
+            }
+            .opacity(settings.enabled ? 1 : 0.4)
+
+            Text(String(repeating: "_", count: monoWidth)).foregroundStyle(dim)
+            gap
+
+            MonoRow(action: {
+                startAtLogin.toggle()
+                LoginItem.set(startAtLogin)
+            }) {
+                onOff(dots("OPEN AT LOGIN", startAtLogin ? "[ON]" : "[OFF]"), startAtLogin)
+            }
+            gap
+
+            HStack(spacing: 0) {
+                Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · ")
+                    .foregroundStyle(dim)
+                Link("PAIRS.EFTEGARIE.COM", destination: URL(string: "https://pairs.eftegarie.com")!)
+                    .foregroundStyle(ink).underline()
+            }
+            HStack(spacing: 0) {
+                Text("MADE BY ").foregroundStyle(dim)
+                Link("AMIN EFTEGARIE", destination: URL(string: "https://eftegarie.com")!)
+                    .foregroundStyle(ink).underline()
+            }
+        }
+        .font(mono())
+        .lineSpacing(0)
+        .fixedSize()
+        .padding(.horizontal, 40)
+        .padding(.top, 14) // the window already keeps about 28 pt free for the close button
+        .padding(.bottom, 32)
+        .background(Color(white: 0.067))
+        .environment(\.colorScheme, .dark)
+    }
+
+    private var gap: some View { Spacer().frame(height: 14) }
+
+    private func heading(_ s: String) -> some View { Text(s).foregroundStyle(dim) }
+
+    private func stars(_ title: String) -> String {
+        let side = (monoWidth - title.count) / 2
+        let left = String(repeating: "*", count: side)
+        return left + title + String(repeating: "*", count: monoWidth - side - title.count)
+    }
+
+    // Line text in ink, with the [ON]/[OFF] at the end in green or grey.
+    private func onOff(_ line: String, _ on: Bool) -> some View {
+        let tag = on ? "[ON]" : "[OFF]"
+        return HStack(spacing: 0) {
+            Text(String(line.dropLast(tag.count))).foregroundStyle(ink)
+            Text(tag).foregroundStyle(on ? green : dim)
+        }
+    }
+
+    private func check(_ label: String, _ key: ReferenceWritableKeyPath<Settings, Bool>) -> some View {
+        let on = settings[keyPath: key]
+        return MonoRow(action: { settings[keyPath: key].toggle() }) {
+            HStack(spacing: 0) {
+                Text(on ? "[x]" : "[ ]").foregroundStyle(on ? green : ink)
+                Text(" " + label).foregroundStyle(ink)
+            }
+        }
+    }
+
+    private func appName(_ id: String) -> String {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return id }
+        let name = FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+        let upper = name.uppercased()
+        let room = monoWidth - 6
+        return upper.count > room ? String(upper.prefix(room - 1)) + "…" : upper
+    }
+}

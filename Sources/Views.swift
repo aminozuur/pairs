@@ -311,15 +311,18 @@ struct SettingsView: View {
         withAnimation(.snappy) { settings[keyPath: key].toggle() }
     }
 
-    private func addApp() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.application]
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.allowsMultipleSelection = true
-        panel.prompt = "Turn Off Pairs"
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
-            if let id = Bundle(url: url)?.bundleIdentifier { settings.setExcluded(id, true) }
-        }
+    private func addApp() { pickAppsToExclude(settings) }
+}
+
+// "Add App": choose apps where Pairs stays off.
+func pickAppsToExclude(_ settings: Settings) {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.application]
+    panel.directoryURL = URL(fileURLWithPath: "/Applications")
+    panel.allowsMultipleSelection = true
+    panel.prompt = "Turn Off Pairs"
+    guard panel.runModal() == .OK else { return }
+    for url in panel.urls {
+        if let id = Bundle(url: url)?.bundleIdentifier { settings.setExcluded(id, true) }
     }
 }
