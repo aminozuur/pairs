@@ -1,4 +1,4 @@
-// The Accessibility permission (used by the Welcome window and the app).
+// The Accessibility permission (asked for in the Settings window).
 
 import SwiftUI
 import AppKit

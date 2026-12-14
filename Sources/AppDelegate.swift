@@ -50,8 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defaults.set(true, forKey: "didFirstRun")
             LoginItem.set(true)
         }
-        if firstRun || !permission.trusted || CommandLine.arguments.contains("--welcome") { showWelcome() }
-        if CommandLine.arguments.contains("--settings") { showSettings() }
+        // First run, or no permission yet: Settings opens with the ACCESSIBILITY [ALLOW] line on top.
+        if firstRun || !permission.trusted || CommandLine.arguments.contains("--settings") { showSettings() }
         updateActive()
     }
 
@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
 
         if !tap.isRunning {
-            menu.addItem(item("Allow Pairs in Accessibility…", #selector(showWelcome)))
+            menu.addItem(item("Allow Pairs in Accessibility…", #selector(showSettings)))
             menu.addItem(.separator())
         }
 
@@ -113,7 +113,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
-        menu.addItem(item("Welcome", #selector(showWelcome)))
         menu.addItem(.separator())
         menu.addItem(item("Quit Pairs", #selector(NSApplication.terminate(_:)), key: "q"))
     }
@@ -133,15 +132,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: windows
 
-    @objc func showWelcome() {
-        permission.watch()
-        show("welcome", title: "Welcome to Pairs", frameless: true,
-             WelcomeView(permission: permission) { [weak self] in self?.windows["welcome"]?.close() })
-    }
-
     @objc func showSettings() {
+        permission.watch()
         show("settings", title: "Pairs Settings", frameless: true, background: NSColor(white: 0.067, alpha: 1),
-             SettingsView(settings: settings))
+             SettingsView(settings: settings, permission: permission))
     }
 
     private func show<V: View>(_ key: String, title: String, frameless: Bool = false, background: NSColor? = nil, _ view: V) {

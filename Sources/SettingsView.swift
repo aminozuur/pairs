@@ -4,6 +4,14 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}
+
 private let monoWidth = 34 // characters per line
 private let ink = Color(white: 0.93)
 private let dim = Color(white: 0.5)
@@ -57,7 +65,9 @@ private struct MonoRow<Label: View>: View {
 
 struct SettingsView: View {
     @ObservedObject var settings: Settings
+    @ObservedObject var permission: Permission
     @State private var startAtLogin = LoginItem.isOn
+    @State private var askedOnce = false
 
     private var installedExcluded: [String] {
         settings.excludedApps.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
@@ -85,6 +95,23 @@ struct SettingsView: View {
                 .padding(.top, 6)
             gap
             gap
+
+            // Until Pairs is allowed, the first line asks for the Accessibility permission.
+            if !permission.trusted {
+                MonoRow(action: {
+                    // First click: the system alert. After that it no longer shows, so open System Settings.
+                    if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
+                }) {
+                    leader("ACCESSIBILITY", "[ALLOW]", leftColor: salmon, rightColor: salmon)
+                }
+                Text("PAIRS NEEDS THIS TO SEE THE KEY YOU JUST PRESSED. NOTHING YOU TYPE IS SAVED OR SENT.")
+                    .font(mono(fontSize * 0.75))
+                    .foregroundStyle(dim)
+                    .frame(width: charWidth * CGFloat(monoWidth), alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                gap
+            }
 
             MonoRow(action: { settings.enabled.toggle() }) {
                 onOff("AUTO-CLOSE", settings.enabled)
