@@ -52,7 +52,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if firstRun || !permission.trusted || CommandLine.arguments.contains("--welcome") { showWelcome() }
         if CommandLine.arguments.contains("--settings") { showSettings() }
-        if CommandLine.arguments.contains("--settings-mono") { showMonoSettings() }
         updateActive()
     }
 
@@ -114,7 +113,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
-        menu.addItem(item("Settings Mono", #selector(showMonoSettings)))
         menu.addItem(item("Welcome", #selector(showWelcome)))
         menu.addItem(.separator())
         menu.addItem(item("Quit Pairs", #selector(NSApplication.terminate(_:)), key: "q"))
@@ -142,13 +140,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func showSettings() {
-        show("settings", title: "Pairs Settings", frameless: true, SettingsView(settings: settings))
-    }
-
-    // Test design (black monospace). Not in a release yet.
-    @objc func showMonoSettings() {
-        show("settingsMono", title: "Pairs Settings", frameless: true, background: NSColor(white: 0.067, alpha: 1),
-             MonoSettingsView(settings: settings))
+        show("settings", title: "Pairs Settings", frameless: true, background: NSColor(white: 0.067, alpha: 1),
+             SettingsView(settings: settings))
     }
 
     private func show<V: View>(_ key: String, title: String, frameless: Bool = false, background: NSColor? = nil, _ view: V) {

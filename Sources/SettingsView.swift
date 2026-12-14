@@ -1,13 +1,14 @@
-// Test design: the settings as a black monospace "receipt". Opened from the menu (Settings Mono).
+// The Settings window: a black monospace "receipt".
 
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 private let monoWidth = 34 // characters per line
 private let ink = Color(white: 0.93)
 private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
-private let salmon = Color(hex: 0xF0917A) // same pastel salmon as "Paused everywhere" in the normal settings
+private let salmon = Color(hex: 0xF0917A) // pastel salmon
 
 private let fontSize: CGFloat = 18 // was 14; about 30% larger
 private let appRowHeight: CGFloat = 24
@@ -40,7 +41,7 @@ private struct MonoRow<Label: View>: View {
     }
 }
 
-struct MonoSettingsView: View {
+struct SettingsView: View {
     @ObservedObject var settings: Settings
     @State private var startAtLogin = LoginItem.isOn
 
@@ -199,5 +200,18 @@ struct MonoSettingsView: View {
         let upper = name.uppercased()
         let room = monoWidth - 9
         return upper.count > room ? String(upper.prefix(room - 1)) + "…" : upper
+    }
+}
+
+// "Add App": choose apps where Pairs stays off.
+func pickAppsToExclude(_ settings: Settings) {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.application]
+    panel.directoryURL = URL(fileURLWithPath: "/Applications")
+    panel.allowsMultipleSelection = true
+    panel.prompt = "Turn Off Pairs"
+    guard panel.runModal() == .OK else { return }
+    for url in panel.urls {
+        if let id = Bundle(url: url)?.bundleIdentifier { settings.setExcluded(id, true) }
     }
 }
