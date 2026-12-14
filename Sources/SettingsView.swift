@@ -33,7 +33,7 @@ private struct MonoRow<Label: View>: View {
         Button(action: action) {
             label
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(hovering ? Color.white.opacity(0.12) : .clear)
+                .background(hovering ? Color(red: 0, green: 0, blue: 0xAA / 255.0) : .clear) // MS-DOS blue
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
