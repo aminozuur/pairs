@@ -66,6 +66,14 @@ struct SettingsView: View {
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
             }
             .frame(width: charWidth * CGFloat(monoWidth))
+            // Tagline under the header.
+            Text("A tiny macOS app that auto-closes quotes and brackets, everywhere you type, systemwide.")
+                .foregroundStyle(dim)
+                .multilineTextAlignment(.center)
+                .frame(width: charWidth * CGFloat(monoWidth))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            gap
             gap
 
             MonoRow(action: { settings.enabled.toggle() }) {
