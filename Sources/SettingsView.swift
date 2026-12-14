@@ -63,6 +63,7 @@ struct SettingsView: View {
                 .frame(width: charWidth * CGFloat(monoWidth))
             // Tagline under the header.
             Text("A TINY MACOS APP THAT AUTO-CLOSES QUOTES AND BRACKETS, EVERYWHERE YOU TYPE, SYSTEMWIDE.")
+                .font(mono(fontSize * 0.75))
                 .foregroundStyle(dim)
                 .multilineTextAlignment(.center)
                 .frame(width: charWidth * CGFloat(monoWidth))
