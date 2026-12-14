@@ -67,7 +67,7 @@ struct SettingsView: View {
             }
             .frame(width: charWidth * CGFloat(monoWidth))
             // Tagline under the header.
-            Text("A tiny macOS app that auto-closes quotes and brackets, everywhere you type, systemwide.")
+            Text("A TINY MACOS APP THAT AUTO-CLOSES QUOTES AND BRACKETS, EVERYWHERE YOU TYPE, SYSTEMWIDE.")
                 .foregroundStyle(dim)
                 .multilineTextAlignment(.center)
                 .frame(width: charWidth * CGFloat(monoWidth))
@@ -163,7 +163,8 @@ struct SettingsView: View {
         .lineSpacing(0)
         .fixedSize()
         .padding(.horizontal, 45)
-        .padding(.top, 9) // plus the ~28 pt the window keeps free for the close button: PAIRS starts 45 pt from the top, like the sides
+        // Negative: the window already keeps ~28 pt free for the close button; this pulls PAIRS up to 30 pt from the top.
+        .padding(.top, -7)
         .padding(.bottom, 37)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
