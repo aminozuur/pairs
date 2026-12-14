@@ -27,12 +27,22 @@ private func dots(_ left: String, _ right: String, width: Int = monoWidth) -> St
 // A whole line you can click; it lights up under the mouse.
 private struct MonoRow<Label: View>: View {
     let action: () -> Void
-    @ViewBuilder var label: Label
+    let label: (Bool) -> Label // gets "is the mouse over this line"
     @State private var hovering = false
+
+    init(action: @escaping () -> Void, @ViewBuilder label: @escaping () -> Label) {
+        self.action = action
+        self.label = { _ in label() }
+    }
+
+    init(action: @escaping () -> Void, @ViewBuilder hoverLabel: @escaping (Bool) -> Label) {
+        self.action = action
+        self.label = hoverLabel
+    }
 
     var body: some View {
         Button(action: { ClickSound.play(); action() }) {
-            label
+            label(hovering)
                 .brightness(hovering ? 0.35 : 0) // dimmed lines stay readable on the blue
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(hovering ? Color(red: 0, green: 0, blue: 0xAA / 255.0) : .clear) // MS-DOS blue
@@ -107,10 +117,14 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(installedExcluded, id: \.self) { id in
-                            MonoRow(action: { settings.setExcluded(id, false) }) {
+                            MonoRow(action: { settings.setExcluded(id, false) }) { hovering in
+                                // Under the mouse, [×] becomes a salmon [REMOVE].
+                                let tag = hovering ? "[REMOVE]" : "[×]"
+                                let line = dots(appName(id), tag, width: monoWidth - 3)
                                 HStack(spacing: 0) {
                                     appIcon(id).frame(width: charWidth * 3, alignment: .leading)
-                                    Text(dots(appName(id), "[×]", width: monoWidth - 3)).foregroundStyle(ink)
+                                    Text(String(line.dropLast(tag.count))).foregroundStyle(ink)
+                                    Text(tag).foregroundStyle(hovering ? salmon : ink)
                                 }
                                 .frame(height: appRowHeight)
                             }
