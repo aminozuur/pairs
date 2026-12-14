@@ -76,10 +76,10 @@ struct MonoSettingsView: View {
 
             Group {
                 heading("CLOSE THESE FOR ME:")
-                check("“ ”  QUOTES", \.doubleQuotes)
-                check("( )  ROUND", \.parens)
-                check("[ ]  SQUARE", \.brackets)
-                check("{ }  BRACES", \.braces)
+                check("“ ”  DOUBLE QUOTES", \.doubleQuotes)
+                check("( )  ROUND BRACKETS", \.parens)
+                check("[ ]  SQUARE BRACKETS", \.brackets)
+                check("{ }  CURLY BRACES", \.braces)
                 check("` `  BACKTICKS", \.backticks)
                 gap
 
