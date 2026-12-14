@@ -80,6 +80,7 @@ struct MonoSettingsView: View {
                 check("( )  ROUND", \.parens)
                 check("[ ]  SQUARE", \.brackets)
                 check("{ }  BRACES", \.braces)
+                check("` `  BACKTICKS", \.backticks)
                 gap
 
                 heading("QUOTE STYLE:")

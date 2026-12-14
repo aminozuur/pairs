@@ -22,6 +22,7 @@ struct PairOptions: Equatable {
     var brackets = true
     var braces = true
     var doubleQuotes = true
+    var backticks = true
     var style: QuoteStyle = .curly
 }
 
@@ -90,6 +91,11 @@ final class PairEngine {
             if top == q.close { return stepOver() }
             if afterWord() { return style == .straight ? typed(c) : insert(q.close) }
             return pair(q.open, q.close)
+        case "`" where options.backticks:
+            if top == "`" { return stepOver() }
+            // After a word, or a third backtick for a code block (```), just type it.
+            if afterWord() || lastChar == "`" { return typed(c) }
+            return pair("`", "`")
         default:
             break
         }

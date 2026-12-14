@@ -70,6 +70,13 @@ check("\"oui\"", "«oui»|", french)
 check("(a)", "(a)|", noParens)
 check("[a]", "[a]|", noParens)
 check("\"a\" 'b'", "\"a\" 'b'|", noQuotes)
+check("`x", "`x|`")
+check("`x`", "`x`|")
+check("`⌫", "|")
+check("```", "```|")
+check("a`", "a`|")
+var noTicks = PairOptions(); noTicks.backticks = false
+check("`x`", "`x`|", noTicks)
 
 print(failures == 0 ? "All engine tests passed." : "\(failures) engine test(s) failed.")
 exit(failures == 0 ? 0 : 1)
