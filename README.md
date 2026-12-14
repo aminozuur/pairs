@@ -26,8 +26,9 @@ https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
 
 1. Download **Pairs.dmg** from the [latest release](../../releases/latest), open it and drag Pairs onto Applications.
 2. Open **Pairs** from your Applications folder.
-3. macOS will say it can't check the app, because Pairs isn't notarized by Apple. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
-4. Pairs opens its settings. Click the salmon **ACCESSIBILITY** box and switch Pairs on in the list that opens.
+3. Pairs opens its settings. Click the salmon **ACCESSIBILITY** box and switch Pairs on in the list that opens. You only do this once.
+
+Pairs is signed and notarized by Apple.
 
 Requires macOS 15 or later on an Apple Silicon Mac.
 
