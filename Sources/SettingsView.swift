@@ -10,8 +10,8 @@ private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
 private let salmon = Color(hex: 0xF0917A) // pastel salmon
 
-private let fontSize: CGFloat = 18 // was 14; about 30% larger
-private let appRowHeight: CGFloat = 24
+private let fontSize: CGFloat = 14.5
+private let appRowHeight: CGFloat = 19
 private let maxAppRows = 5
 private func mono(_ size: CGFloat = fontSize) -> Font { .system(size: size, design: .monospaced) }
 // Width of one character, so an app icon takes exactly 3 characters of the line.
@@ -57,10 +57,10 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header: a thin line, PAIRS large and bold, a thin line.
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
                 Text("PAIRS")
-                    .font(.system(size: 29, weight: .bold, design: .monospaced))
+                    .font(.system(size: 23, weight: .bold, design: .monospaced))
                     .foregroundStyle(ink)
                     .fixedSize()
                 Rectangle().fill(Color(white: 0.28)).frame(height: 1.5)
@@ -72,7 +72,7 @@ struct SettingsView: View {
                 .multilineTextAlignment(.center)
                 .frame(width: charWidth * CGFloat(monoWidth))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, 6)
             gap
             gap
 
@@ -162,14 +162,14 @@ struct SettingsView: View {
         .font(mono())
         .lineSpacing(0)
         .fixedSize()
-        .padding(.horizontal, 56)
-        .padding(.top, 18) // plus the ~28 pt the window keeps free for the close button: PAIRS starts 56 pt from the top, like the sides
-        .padding(.bottom, 46)
+        .padding(.horizontal, 45)
+        .padding(.top, 9) // plus the ~28 pt the window keeps free for the close button: PAIRS starts 45 pt from the top, like the sides
+        .padding(.bottom, 37)
         .background(Color(white: 0.067))
         .environment(\.colorScheme, .dark)
     }
 
-    private var gap: some View { Spacer().frame(height: 18) }
+    private var gap: some View { Spacer().frame(height: 14) }
 
     private func heading(_ s: String) -> some View { Text(s).foregroundStyle(dim) }
 
@@ -197,7 +197,7 @@ struct SettingsView: View {
         let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
         return Image(nsImage: url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage())
             .resizable()
-            .frame(width: 23, height: 23)
+            .frame(width: 18, height: 18)
     }
 
     private func appName(_ id: String) -> String {
