@@ -8,6 +8,7 @@ private let monoWidth = 34 // characters per line
 private let ink = Color(white: 0.93)
 private let dim = Color(white: 0.5)
 private let green = Color(red: 0.30, green: 0.85, blue: 0.39)
+private let off = Color(white: 0.4) // a line that is switched off
 private let salmon = Color(hex: 0xF0917A) // pastel salmon
 
 private let fontSize: CGFloat = 14.5
@@ -174,10 +175,11 @@ struct SettingsView: View {
 
 
     // Line text in ink, with the [ON]/[OFF] at the end in green or grey.
+    // Every switch: bright line with a green [ON], or a dimmed line with a salmon [OFF].
     private func onOff(_ line: String, _ on: Bool) -> some View {
         let tag = on ? "[ON]" : "[OFF]"
         return HStack(spacing: 0) {
-            Text(String(line.dropLast(tag.count))).foregroundStyle(ink)
+            Text(String(line.dropLast(tag.count))).foregroundStyle(on ? ink : off)
             Text(tag).foregroundStyle(on ? green : salmon)
         }
     }
@@ -185,10 +187,7 @@ struct SettingsView: View {
     private func check(_ label: String, _ key: ReferenceWritableKeyPath<Settings, Bool>) -> some View {
         let on = settings[keyPath: key]
         return MonoRow(action: { settings[keyPath: key].toggle() }) {
-            HStack(spacing: 0) {
-                Text(on ? "[x]" : "[ ]").foregroundStyle(on ? green : ink)
-                Text(" " + label).foregroundStyle(ink)
-            }
+            onOff(dots(label, on ? "[ON]" : "[OFF]"), on)
         }
     }
 
