@@ -99,21 +99,22 @@ struct SettingsView: View {
             // Until Pairs is allowed, the first line asks for the Accessibility permission.
             if !permission.trusted {
                 // A salmon box around it; the box sits outside the text column so the text stays aligned.
-                VStack(alignment: .leading, spacing: 0) {
-                    MonoRow(action: {
-                        // First click: the system alert. After that it no longer shows, so open System Settings.
-                        if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
-                    }) {
+                // The whole box is one button.
+                MonoRow(action: {
+                    // First click: the system alert. After that it no longer shows, so open System Settings.
+                    if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
+                }) {
+                    VStack(alignment: .leading, spacing: 0) {
                         leader("ACCESSIBILITY", "[ALLOW]", leftColor: salmon, rightColor: salmon)
+                        Text("NEEDED SO PAIRS CAN ADD THE CLOSING BRACKET FOR YOU. ONLY DONE ONCE.")
+                            .font(mono(fontSize * 0.75))
+                            .foregroundStyle(dim)
+                            .frame(width: charWidth * CGFloat(monoWidth), alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
                     }
-                    Text("NEEDED SO PAIRS CAN ADD THE CLOSING BRACKET FOR YOU. ONLY DONE ONCE.")
-                        .font(mono(fontSize * 0.75))
-                        .foregroundStyle(dim)
-                        .frame(width: charWidth * CGFloat(monoWidth), alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
+                    .padding(10)
                 }
-                .padding(10)
                 .overlay(Rectangle().stroke(salmon, lineWidth: 1))
                 .padding(-10)
                 gap
