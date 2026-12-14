@@ -98,21 +98,29 @@ struct SettingsView: View {
 
             // Until Pairs is allowed, the first line asks for the Accessibility permission.
             if !permission.trusted {
-                MonoRow(action: {
-                    // First click: the system alert. After that it no longer shows, so open System Settings.
-                    if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
-                }) {
-                    leader("ACCESSIBILITY", "[ALLOW]", leftColor: salmon, rightColor: salmon)
+                // A salmon box around it; the box sits outside the text column so the text stays aligned.
+                VStack(alignment: .leading, spacing: 0) {
+                    MonoRow(action: {
+                        // First click: the system alert. After that it no longer shows, so open System Settings.
+                        if askedOnce { permission.openSettings() } else { permission.ask(); askedOnce = true }
+                    }) {
+                        leader("ACCESSIBILITY", "[ALLOW]", leftColor: salmon, rightColor: salmon)
+                    }
+                    Text("NEEDED SO PAIRS CAN ADD THE CLOSING BRACKET FOR YOU. ONLY DONE ONCE.")
+                        .font(mono(fontSize * 0.75))
+                        .foregroundStyle(dim)
+                        .frame(width: charWidth * CGFloat(monoWidth), alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
                 }
-                Text("PAIRS NEEDS THIS TO SEE THE KEY YOU JUST PRESSED. NOTHING YOU TYPE IS SAVED OR SENT.")
-                    .font(mono(fontSize * 0.75))
-                    .foregroundStyle(dim)
-                    .frame(width: charWidth * CGFloat(monoWidth), alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+                .padding(10)
+                .overlay(Rectangle().stroke(salmon, lineWidth: 1))
+                .padding(-10)
+                gap
                 gap
             }
 
+            VStack(alignment: .leading, spacing: 0) {
             MonoRow(action: { settings.enabled.toggle() }) {
                 onOff("AUTO-CLOSE", settings.enabled)
             }
@@ -195,6 +203,9 @@ struct SettingsView: View {
                 Link("AMIN EFTEGARIE", destination: URL(string: "https://eftegarie.com")!)
                     .foregroundStyle(ink).underline()
             }
+            }
+            // Greyed out until Pairs has the Accessibility permission.
+            .opacity(permission.trusted ? 1 : 0.3)
         }
         .font(mono())
         .lineSpacing(0)
