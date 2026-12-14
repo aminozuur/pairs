@@ -121,7 +121,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 0) {
             MonoRow(action: { settings.enabled.toggle() }) {
-                onOff("AUTO-CLOSE", settings.enabled)
+                onOff("GLOBAL MASTER SWITCH", settings.enabled)
             }
             gap
 
