@@ -35,6 +35,7 @@ enum KeyInput: Equatable {
 
 enum Output: Equatable {
     case text(String), left, right, backspace, forwardDelete
+    case selectRight // Shift+Right: grow the selection by one character
 }
 
 enum Decision: Equatable {
@@ -51,13 +52,27 @@ final class PairEngine {
     var options = PairOptions()
     private(set) var stack: [Pending] = []
     private(set) var lastChar: Character?
+    // Length of the text Pairs just wrapped, until any other key or click.
+    private(set) var wrappedLength: Int?
 
     func reset() {
         stack.removeAll()
         lastChar = nil
+        wrappedLength = nil
+    }
+
+    // Cmd+Z right after a wrap: remove both marks and select the text again.
+    // The cursor sits after the closer: delete it, step back over the text,
+    // delete the opener, then select the text with Shift+Right.
+    func undoWrap() -> Decision? {
+        guard let n = wrappedLength else { return nil }
+        reset()
+        return .replace([.backspace] + Array(repeating: Output.left, count: n) + [.backspace]
+                        + Array(repeating: Output.selectRight, count: n))
     }
 
     func handle(_ input: KeyInput) -> Decision {
+        wrappedLength = nil
         switch input {
         case .cursorMoved: reset(); return .pass
         case .backspace: return backspace()
@@ -83,6 +98,7 @@ final class PairEngine {
         default: return nil
         }
         reset()
+        wrappedLength = n
         return .replace([.left, .text(pair.0)] + Array(repeating: Output.right, count: n) + [.text(pair.1)])
     }
 

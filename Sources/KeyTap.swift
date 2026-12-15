@@ -60,12 +60,18 @@ final class KeyTap {
 
         // Shortcuts. Option stays allowed: some keyboards need it for brackets.
         let flags = event.flags
+        let code = event.getIntegerValueField(.keyboardEventKeycode)
         if flags.contains(.maskCommand) || flags.contains(.maskControl) {
+            // Plain Cmd+Z right after a wrap: undo the wrap and reselect the text.
+            let others: CGEventFlags = [.maskShift, .maskControl, .maskAlternate]
+            if code == 6, flags.intersection(others).isEmpty, case .replace(let outs)? = engine.undoWrap() {
+                for out in outs { post(out, proxy) }
+                return nil
+            }
             engine.reset()
             return pass
         }
 
-        let code = event.getIntegerValueField(.keyboardEventKeycode)
         let input: KeyInput
         if code == 51 {
             input = .backspace
@@ -103,15 +109,38 @@ final class KeyTap {
     }()
 
     private func selectedLength() -> Int? {
-        var focused: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
-              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
-        let element = focused as! AXUIElement
+        guard let element = focusedElement() else { return nil }
         AXUIElementSetMessagingTimeout(element, 0.15)
         var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXSelectedTextAttribute as CFString, &value) == .success,
+        if AXUIElementCopyAttributeValue(element, kAXSelectedTextAttribute as CFString, &value) == .success,
+           let text = value as? String {
+            return text.isEmpty ? nil : text.count
+        }
+        // Web views (Mail, Safari-based editors) only give the selection as a "text marker range".
+        var range: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, "AXSelectedTextMarkerRange" as CFString, &range) == .success,
+              let range,
+              AXUIElementCopyParameterizedAttributeValue(element, "AXStringForTextMarkerRange" as CFString, range, &value) == .success,
               let text = value as? String, !text.isEmpty else { return nil }
         return text.count
+    }
+
+    // Asking the front app works in more apps than asking the system (Mail, for one).
+    private func focusedElement() -> AXUIElement? {
+        var focused: CFTypeRef?
+        if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier {
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.15)
+            if AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused) != .success {
+                focused = nil
+            }
+        }
+        if focused == nil,
+           AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) != .success {
+            return nil
+        }
+        guard let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        return (focused as! AXUIElement)
     }
 
     private func post(_ out: Output, _ proxy: CGEventTapProxy) {
@@ -122,11 +151,12 @@ final class KeyTap {
             case .right: return (124, nil)
             case .backspace: return (51, nil)
             case .forwardDelete: return (117, nil)
+            case .selectRight: return (124, nil)
             }
         }()
         for down in [true, false] {
             guard let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down) else { continue }
-            e.flags = []
+            e.flags = out == .selectRight ? .maskShift : []
             if let text {
                 let units = Array(text.utf16)
                 e.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)

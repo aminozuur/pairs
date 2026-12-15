@@ -16,6 +16,7 @@ func type(_ keys: String, _ options: PairOptions = PairOptions()) -> String {
         case .right: cursor = min(text.count, cursor + 1)
         case .backspace: if cursor > 0 { text.remove(at: cursor - 1); cursor -= 1 }
         case .forwardDelete: if cursor < text.count { text.remove(at: cursor) }
+        case .selectRight: cursor = min(text.count, cursor + 1)
         }
     }
 
@@ -115,6 +116,37 @@ checkWrap("(", "", nil)
 var noWrap = PairOptions(); noWrap.wrap = false
 checkWrap("(", "hello", nil, noWrap)
 checkWrap("(", String(repeating: "a", count: 2001), nil)
+
+// Cmd+Z right after a wrap: marks gone, the text selected again ([ ] = selection).
+func undone(_ c: Character, _ word: String, keyBetween: KeyInput? = nil) -> String? {
+    let engine = PairEngine()
+    guard case .replace(let w) = engine.wrap(c, selectionLength: word.count) else { return nil }
+    var text = Array("a " + word + " b"), cursor = 2, anchor: Int? = nil
+    func apply(_ out: Output) {
+        switch out {
+        case .text(let s): text.insert(contentsOf: s, at: cursor); cursor += s.count
+        case .left: cursor -= 1
+        case .right: cursor += 1
+        case .backspace: text.remove(at: cursor - 1); cursor -= 1
+        case .selectRight: if anchor == nil { anchor = cursor }; cursor += 1
+        default: break
+        }
+    }
+    w.dropFirst().forEach(apply) // the first Left only collapses the selection to its start
+    if let k = keyBetween { _ = engine.handle(k) }
+    guard case .replace(let u)? = engine.undoWrap() else { return nil }
+    u.forEach(apply)
+    if let a = anchor { text.insert("]", at: cursor); text.insert("[", at: a) }
+    return String(text)
+}
+func checkUndo(_ c: Character, _ word: String, _ expected: String?, keyBetween: KeyInput? = nil, _ line: Int = #line) {
+    let got = undone(c, word, keyBetween: keyBetween)
+    if got != expected { print("FAIL line \(line): undo \(c) \(word) → \(got ?? "nil"), expected \(expected ?? "nil")"); failures += 1 }
+}
+checkUndo("\"", "world", "a [world] b")
+checkUndo("(", "hi there", "a [hi there] b")
+checkUndo("(", "x", nil, keyBetween: .character("y"))
+checkUndo("(", "x", nil, keyBetween: .cursorMoved)
 
 print(failures == 0 ? "All engine tests passed." : "\(failures) engine test(s) failed.")
 exit(failures == 0 ? 0 : 1)
