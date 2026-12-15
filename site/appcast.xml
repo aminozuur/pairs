@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Pairs</title>
+    <item>
+      <title>Pairs 1.2</title>
+      <pubDate>Tue, 15 Dec 2026 07:16:02 +0000</pubDate>
+      <sparkle:version>3</sparkle:version>
+      <sparkle:shortVersionString>1.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/aminozuur/pairs/releases/download/v1.2/Pairs.dmg" sparkle:edSignature="vCGeoAjs5H9YlaXIrBQSvxrYN+CqeI1j/bU/jJ4SjhHvb2tN/7GzGOQ9/Z0AK5YXyDzMCrNrwA6uLUYLjvuJDA==" length="788092" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>

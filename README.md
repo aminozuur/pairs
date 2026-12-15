@@ -35,7 +35,7 @@ Requires macOS 15 or later on an Apple Silicon Mac.
 
 ## Privacy
 
-Pairs works entirely on your Mac. It never connects to the internet, stores nothing, and the code is open source.
+Pairs works entirely on your Mac. It only goes online to check for updates, which you can turn off. It stores nothing, and the code is open source.
 
 ## Uninstall
 

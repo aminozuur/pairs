@@ -66,6 +66,7 @@ private struct MonoRow<Label: View>: View {
 struct SettingsView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var permission: Permission
+    @ObservedObject var updates = Updates.shared
     @State private var startAtLogin = LoginItem.isOn
 
     private var installedExcluded: [String] {
@@ -192,6 +193,14 @@ struct SettingsView: View {
                 LoginItem.set(startAtLogin)
             }) {
                 onOff("OPEN AT LOGIN", startAtLogin)
+            }
+            MonoRow(action: { updates.automatic.toggle() }) {
+                onOff("AUTOMATIC UPDATES", updates.automatic)
+            }
+            if let install = updates.installNow {
+                MonoRow(action: install) {
+                    leader("UPDATE AVAILABLE", "[RESTART PAIRS]", leftColor: ink, rightColor: green)
+                }
             }
             gap
 

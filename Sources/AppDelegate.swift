@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         engine.options = settings.pairOptions
+        _ = Updates.shared // starts the daily update check
         settings.onChange = { [weak self] in self?.settingsChanged() }
         tap.isActive = { [weak self] in self?.activeHere ?? false }
 
@@ -106,6 +107,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
+        if Updates.shared.installNow != nil {
+            menu.addItem(item("Update Available: Restart Pairs", #selector(installUpdate)))
+            menu.addItem(.separator())
+        }
+
         if !tap.isRunning {
             menu.addItem(item("Allow Pairs in Accessibility…", #selector(showSettings)))
             menu.addItem(.separator())
@@ -138,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func toggleEnabled() { settings.enabled.toggle() }
+    @objc private func installUpdate() { Updates.shared.installNow?() }
 
     @objc private func toggleThisApp(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }

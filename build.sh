@@ -17,7 +17,18 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
 # Apple Silicon only.
-$SWIFTC -O -target arm64-apple-macos15 Sources/*.swift -o "$APP/Contents/MacOS/Pairs"
+# Sparkle (updates), unpacked into vendor/ (not in Git), checked against its known checksum.
+SPARKLE_V=2.11.0
+SPARKLE=vendor/sparkle-$SPARKLE_V
+if [ ! -d "$SPARKLE/Sparkle.framework" ]; then
+  mkdir -p "$SPARKLE"
+  curl -sL -o "vendor/Sparkle-$SPARKLE_V.tar.xz" "https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_V/Sparkle-$SPARKLE_V.tar.xz"
+  echo "34940e60a4f8a0b1c3bcbb8a6ecc15a0708b55d0b667e9a3bfc732df354bb89e  vendor/Sparkle-$SPARKLE_V.tar.xz" | shasum -a 256 -c -
+  tar -xJf "vendor/Sparkle-$SPARKLE_V.tar.xz" -C "$SPARKLE"
+fi
+$SWIFTC -O -target arm64-apple-macos15 -F "$SPARKLE" -framework Sparkle \
+  -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
+  Sources/*.swift -o "$APP/Contents/MacOS/Pairs"
 # Remove debug names (smaller app). Signing below happens after this.
 strip -x "$APP/Contents/MacOS/Pairs"
 
@@ -35,6 +46,15 @@ cp Resources/click.wav "$APP/Contents/Resources/click.wav"
 # Developer ID signature with the hardened runtime (needed for notarization).
 # Its identity stays the same across rebuilds, so the Accessibility permission survives.
 SIGN="Developer ID Application: Amin Eftegarie (54WR7RZZJ9)"
+# Sparkle goes inside the app, re-signed with the same identity. Its XPC services
+# are only for sandboxed apps, so they are left out.
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$SPARKLE/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+rm -rf "$FW/Versions/B/XPCServices" "$FW/XPCServices"
+for f in "$FW/Versions/B/Autoupdate" "$FW/Versions/B/Updater.app" "$FW"; do
+  codesign --force --options runtime --timestamp --sign "$SIGN" "$f"
+done
 codesign --force --options runtime --timestamp --sign "$SIGN" --identifier "$ID" "$APP"
 pkill -x Pairs 2>/dev/null || true
 rm -rf ~/Applications/Pairs.app

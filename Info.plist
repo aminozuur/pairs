@@ -6,8 +6,8 @@
 	<key>CFBundleIdentifier</key><string>com.eftegarie.Pairs</string>
 	<key>CFBundleName</key><string>Pairs</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.1</string>
-	<key>CFBundleVersion</key><string>2</string>
+	<key>CFBundleShortVersionString</key><string>1.2</string>
+	<key>CFBundleVersion</key><string>3</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>LSMinimumSystemVersion</key><string>15.0</string>
 	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
@@ -15,5 +15,12 @@
 	<key>NSHumanReadableCopyright</key><string>MIT License</string>
 	<key>LSUIElement</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<!-- Sparkle updates: checks once a day, installs silently on quit. -->
+	<key>SUFeedURL</key><string>https://pairs.eftegarie.com/appcast.xml</string>
+	<key>SUPublicEDKey</key><string>FwtoAPRQICGHORj4szBR3xLEKezXi7PMvMJt3LHmbls=</string>
+	<key>SUEnableAutomaticChecks</key><true/>
+	<key>SUAutomaticallyUpdate</key><true/>
+	<key>SUScheduledCheckInterval</key><integer>86400</integer>
+	<key>SUEnableSystemProfiling</key><false/>
 </dict>
 </plist>
