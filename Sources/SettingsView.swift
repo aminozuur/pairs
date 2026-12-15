@@ -132,6 +132,7 @@ struct SettingsView: View {
                 check("[ ]  SQUARE BRACKETS", \.brackets)
                 check("{ }  CURLY BRACES", \.braces)
                 check("` `  BACKTICKS", \.backticks)
+                check("(a)  WRAP SELECTED TEXT", \.wrap)
                 gap
 
                 heading("QUOTE STYLE:")

@@ -30,13 +30,14 @@ final class Settings: ObservableObject {
     @Published var braces: Bool { didSet { save(braces, "braces") } }
     @Published var doubleQuotes: Bool { didSet { save(doubleQuotes, "doubleQuotes") } }
     @Published var backticks: Bool { didSet { save(backticks, "backticks") } }
+    @Published var wrap: Bool { didSet { save(wrap, "wrap") } }
     @Published var quoteStyle: QuoteStyle { didSet { save(quoteStyle.rawValue, "quoteStyle") } }
     @Published var excludedApps: [String] { didSet { save(excludedApps, "excludedApps") } }
 
     private init() {
         d.register(defaults: [
             "enabled": true, "parens": true, "brackets": true, "braces": true,
-            "doubleQuotes": true, "backticks": true,
+            "doubleQuotes": true, "backticks": true, "wrap": true,
             "quoteStyle": QuoteStyle.curly.rawValue,
             "excludedApps": Settings.defaultExcludedApps,
         ])
@@ -46,6 +47,7 @@ final class Settings: ObservableObject {
         braces = d.bool(forKey: "braces")
         doubleQuotes = d.bool(forKey: "doubleQuotes")
         backticks = d.bool(forKey: "backticks")
+        wrap = d.bool(forKey: "wrap")
         quoteStyle = QuoteStyle(rawValue: d.string(forKey: "quoteStyle") ?? "") ?? .curly
         excludedApps = d.stringArray(forKey: "excludedApps") ?? Settings.defaultExcludedApps
     }
@@ -57,7 +59,7 @@ final class Settings: ObservableObject {
 
     var pairOptions: PairOptions {
         PairOptions(parens: parens, brackets: brackets, braces: braces,
-                    doubleQuotes: doubleQuotes, backticks: backticks, style: quoteStyle)
+                    doubleQuotes: doubleQuotes, backticks: backticks, wrap: wrap, style: quoteStyle)
     }
 
     func isExcluded(_ bundleID: String) -> Bool { excludedApps.contains(bundleID) }

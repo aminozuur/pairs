@@ -112,6 +112,8 @@ checkWrap("\"", "hey", "a \"hey\"| b", straight)
 checkWrap("`", "x", "a `x`| b")
 checkWrap("(", "hello", nil, noParens)
 checkWrap("(", "", nil)
+var noWrap = PairOptions(); noWrap.wrap = false
+checkWrap("(", "hello", nil, noWrap)
 checkWrap("(", String(repeating: "a", count: 2001), nil)
 
 print(failures == 0 ? "All engine tests passed." : "\(failures) engine test(s) failed.")

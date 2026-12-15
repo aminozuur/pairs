@@ -23,6 +23,7 @@ struct PairOptions: Equatable {
     var braces = true
     var doubleQuotes = true
     var backticks = true
+    var wrap = true // select text, type an opener: pair goes around it
     var style: QuoteStyle = .curly
 }
 
@@ -70,7 +71,7 @@ final class PairEngine {
     static let maxWrapLength = 2000
 
     func wrap(_ c: Character, selectionLength n: Int) -> Decision? {
-        guard n > 0, n <= PairEngine.maxWrapLength else { return nil }
+        guard options.wrap, n > 0, n <= PairEngine.maxWrapLength else { return nil }
         let o = options
         let pair: (String, String)
         switch c {
