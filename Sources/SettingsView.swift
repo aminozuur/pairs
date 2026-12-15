@@ -134,8 +134,8 @@ struct SettingsView: View {
                 check("` `  BACKTICKS", \.backticks)
                 gap
 
-                heading("WHEN TEXT IS SELECTED:")
-                check("WRAP IT IN THE PAIR", \.wrap)
+                heading("TYPING A PAIR ON SELECTED TEXT:")
+                check("ADD IT AROUND THE TEXT", \.wrap)
                 gap
 
                 heading("QUOTE STYLE:")
