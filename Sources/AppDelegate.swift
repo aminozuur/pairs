@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.frontApp = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
             self?.engine.reset()
             self?.updateActive()
+            self?.shareSelection()
         }
         frontApp = NSWorkspace.shared.frontmostApplication
 
@@ -61,9 +62,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return false
     }
 
+    // Chrome-based browsers and Electron apps (Claude, Slack, Discord...) hide
+    // their text from other apps until asked; selection wrapping needs to read it.
+    private var sharedPids: Set<pid_t> = []
+    private func shareSelection() {
+        guard activeHere, permission.trusted, let pid = frontApp?.processIdentifier,
+              !sharedPids.contains(pid) else { return }
+        sharedPids.insert(pid)
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.2)
+        AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+    }
+
     private func startTap() {
         if !tap.start() { NSLog("Pairs: could not start the key tap") }
         updateActive()
+        shareSelection()
     }
 
     private func settingsChanged() {
