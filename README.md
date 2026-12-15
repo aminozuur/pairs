@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
 
 - **Closes what you open:** `(`, `[`, `{` and `"` get their partner, with the cursor placed in the middle.
 - **Steps over closers:** typing `)` right before an auto-added `)` just moves past it, so you never end up with two.
-- **Wraps selected text:** select a word and press `(` or `"` to get `(word)` or `“word”`. Bold, links and colors stay. You can turn this off in Settings.
+- **Wraps selected text:** select a word and press `(` or `"` to get `(word)` or `“word”`. Bold, links and colors stay. Changed your mind? Cmd+Z removes the pair and selects the text again. You can turn wrapping off in Settings.
 - **Deletes in pairs:** Backspace right after an opener removes both halves.
 - **Typographic quotes:** pick curly “ ”, straight " ", German „ “ or French « ».
 - **Stays out of your way:** it's off in code editors, which close brackets themselves, and in terminals, where keys are often commands, and you can turn it off in any app from the menu bar.
