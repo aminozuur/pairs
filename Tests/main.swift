@@ -82,5 +82,37 @@ check("a`", "a`|")
 var noTicks = PairOptions(); noTicks.backticks = false
 check("`x`", "`x`|", noTicks)
 
+// Selection wrapping: Left (to the selection start), opener, Right × n, closer.
+func wrapped(_ c: Character, _ word: String, _ options: PairOptions = PairOptions()) -> String? {
+    let engine = PairEngine(); engine.options = options
+    guard case .replace(let outs) = engine.wrap(c, selectionLength: word.count) else { return nil }
+    var text = Array("a " + word + " b"), cursor = 2 + word.count // macOS Left: collapse to start
+    var first = true
+    for out in outs {
+        switch out {
+        case .left where first: cursor = 2
+        case .left: cursor -= 1
+        case .right: cursor += 1
+        case .text(let s): text.insert(contentsOf: s, at: cursor); cursor += s.count
+        default: break
+        }
+        first = false
+    }
+    text.insert("|", at: cursor)
+    return String(text)
+}
+func checkWrap(_ c: Character, _ word: String, _ expected: String?, _ options: PairOptions = PairOptions(), _ line: Int = #line) {
+    let got = wrapped(c, word, options)
+    if got != expected { print("FAIL line \(line): wrap \(c) \(word) → \(got ?? "nil"), expected \(expected ?? "nil")"); failures += 1 }
+}
+checkWrap("(", "hello", "a (hello)| b")
+checkWrap("[", "hi there", "a [hi there]| b")
+checkWrap("\"", "hey", "a “hey”| b")
+checkWrap("\"", "hey", "a \"hey\"| b", straight)
+checkWrap("`", "x", "a `x`| b")
+checkWrap("(", "hello", nil, noParens)
+checkWrap("(", "", nil)
+checkWrap("(", String(repeating: "a", count: 2001), nil)
+
 print(failures == 0 ? "All engine tests passed." : "\(failures) engine test(s) failed.")
 exit(failures == 0 ? 0 : 1)

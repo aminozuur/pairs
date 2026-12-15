@@ -80,13 +80,38 @@ final class KeyTap {
             input = (s.count == 1 ? s.first.map(KeyInput.character) : nil) ?? .cursorMoved
         }
 
-        switch engine.handle(input) {
+        var decision: Decision?
+        if case .character(let c) = input, PairEngine.isOpener(c), let n = selectedLength() {
+            decision = engine.wrap(c, selectionLength: n)
+        }
+
+        switch decision ?? engine.handle(input) {
         case .pass:
             return pass
         case .replace(let outputs):
             for out in outputs { post(out, proxy) }
             return nil
         }
+    }
+
+    // Length (in characters) of the text selected in the focused app, or nil if
+    // nothing is selected or the app does not say. Asked only when an opener is typed.
+    private let systemWide: AXUIElement = {
+        let e = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(e, 0.15)
+        return e
+    }()
+
+    private func selectedLength() -> Int? {
+        var focused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        let element = focused as! AXUIElement
+        AXUIElementSetMessagingTimeout(element, 0.15)
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXSelectedTextAttribute as CFString, &value) == .success,
+              let text = value as? String, !text.isEmpty else { return nil }
+        return text.count
     }
 
     private func post(_ out: Output, _ proxy: CGEventTapProxy) {

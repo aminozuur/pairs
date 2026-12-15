@@ -64,6 +64,29 @@ final class PairEngine {
         }
     }
 
+    // Selected text + an opener: put the pair around it, cursor after the closer.
+    // The selection is never retyped (so bold, links and colors stay):
+    // Left jumps to its start, then Right steps over each character.
+    static let maxWrapLength = 2000
+
+    func wrap(_ c: Character, selectionLength n: Int) -> Decision? {
+        guard n > 0, n <= PairEngine.maxWrapLength else { return nil }
+        let o = options
+        let pair: (String, String)
+        switch c {
+        case "(" where o.parens: pair = ("(", ")")
+        case "[" where o.brackets: pair = ("[", "]")
+        case "{" where o.braces: pair = ("{", "}")
+        case "\"" where o.doubleQuotes: pair = o.style.double
+        case "`" where o.backticks: pair = ("`", "`")
+        default: return nil
+        }
+        reset()
+        return .replace([.left, .text(pair.0)] + Array(repeating: Output.right, count: n) + [.text(pair.1)])
+    }
+
+    static func isOpener(_ c: Character) -> Bool { "([{\"`".contains(c) }
+
     private func backspace() -> Decision {
         lastChar = nil
         guard let top = stack.last else { return .pass }
