@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
 
 ## Install
 
-1. Download **Pairs.dmg** from the [latest release](../../releases/latest), open it and drag Pairs onto Applications.
+1. [Download **Pairs.dmg**](https://github.com/aminozuur/pairs/releases/latest/download/Pairs.dmg), open it and drag Pairs onto Applications.
 2. Open **Pairs** from your Applications folder.
 3. Pairs opens its settings. Click the salmon **ACCESSIBILITY** box and switch Pairs on in the list that opens. You only do this once.
 
