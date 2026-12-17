@@ -1,6 +1,5 @@
-<h1 align="center"><img src="docs/icon.png" width="128" alt="Pairs icon"><br>Pairs</h1>
+<h1 align="center"><img src="docs/icon.png" width="128" alt="Pairs icon"><br>Pairs<br><sub><sub>A tiny macOS app that auto-closes quotes and brackets,<br>everywhere you type, systemwide.</sub></sub></h1>
 
-<p align="center">A tiny macOS app that auto-closes quotes and brackets, everywhere you type, systemwide.</p>
 
 <p align="center"><a href="https://github.com/aminozuur/pairs/releases/latest/download/Pairs.dmg"><img src="docs/download.svg" width="260" alt="Download for Mac"></a></p>
 <p align="center"><sub>Free · macOS 15 or later · Apple Silicon</sub></p>
