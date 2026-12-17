@@ -65,14 +65,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // Chrome-based browsers and Electron apps (Claude, Slack, Discord...) hide
     // their text from other apps until asked; selection wrapping needs to read it.
+    // Electron listens to AXManualAccessibility (once is enough). Chrome-based
+    // browsers only listen to AXEnhancedUserInterface and switch it off again
+    // after a restart or a quiet while, so browsers are asked on every switch.
     private var sharedPids: Set<pid_t> = []
+    private static let browserPrefixes = [
+        "com.google.Chrome", "com.brave.Browser", "com.microsoft.edgemac",
+        "company.thebrowser.", "com.vivaldi.Vivaldi", "com.operasoftware.Opera",
+        "org.chromium.Chromium", "ai.perplexity.comet", "com.openai.atlas",
+    ]
     private func shareSelection() {
-        guard activeHere, permission.trusted, let pid = frontApp?.processIdentifier,
-              !sharedPids.contains(pid) else { return }
+        guard activeHere, permission.trusted, let front = frontApp else { return }
+        let pid = front.processIdentifier
+        let id = front.bundleIdentifier ?? ""
+        let isBrowser = Self.browserPrefixes.contains { id.hasPrefix($0) }
+        guard isBrowser || !sharedPids.contains(pid) else { return }
         sharedPids.insert(pid)
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.2)
-        AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        if isBrowser {
+            AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        } else {
+            AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        }
     }
 
     private func startTap() {
