@@ -20,23 +20,19 @@ https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
 
 - **Closes what you open:** `(`, `[`, `{` and `"` get their partner, with the cursor placed in the middle.
 - **Steps over closers:** typing `)` right before an auto-added `)` just moves past it, so you never end up with two.
-- **Wraps selected text:** select a word and press `(` or `"` to get `(word)` or `“word”`. Bold, links and colors stay. Changed your mind? Cmd+Z removes the pair and selects the text again. You can turn wrapping off in Settings.
+- **Wraps selected text:** select text and press `(` or `"` to wrap it. Cmd+Z undoes it.
 - **Deletes in pairs:** Backspace right after an opener removes both halves.
 - **Typographic quotes:** pick curly “ ”, straight " ", German „ “ or French « ».
-- **Stays out of your way:** it's off in code editors, which close brackets themselves, and in terminals, where keys are often commands, and you can turn it off in any app from the menu bar.
+- **Stays out of your way:** off in code editors and terminals, and you can turn it off in any app.
 
 ## Install
 
 1. [Download Pairs](https://github.com/aminozuur/pairs/releases/latest/download/Pairs.dmg) and install it.
 2. Open Pairs and allow **Accessibility** when it asks (only once).
 
-Pairs is signed and notarized by Apple.
-
-Requires macOS 15 or later on an Apple Silicon Mac.
-
 ## Privacy
 
-Pairs works entirely on your Mac. It only goes online to check for updates, which you can turn off. It stores nothing, and the code is open source.
+Pairs works entirely on your Mac. It only goes online to check for updates, which you can turn off. It stores nothing, and the code is open source. Pairs is signed and notarized by Apple.
 
 ## Uninstall
 
