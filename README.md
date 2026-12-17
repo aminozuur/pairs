@@ -1,6 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Pairs icon"></p>
-
-<h1 align="center">Pairs</h1>
+<h1 align="center"><img src="docs/icon.png" width="128" alt="Pairs icon"><br>Pairs</h1>
 
 <p align="center">Auto-close quotes and brackets, everywhere you type, systemwide.</p>
 
