@@ -4,6 +4,8 @@
 
 <p align="center">Auto-close quotes and brackets, everywhere you type, systemwide.</p>
 
+<p align="center"><a href="https://github.com/aminozuur/pairs/releases/latest/download/Pairs.dmg"><b>⬇ Download for Mac</b></a><br><sub>Free · macOS 15 or later · Apple Silicon</sub></p>
+
 Type `(` and Pairs adds the `)` for you, with the cursor in between. It does the same for `[ ]`, `{ }` and quotes, in every app on your Mac, wherever you type.
 
 
