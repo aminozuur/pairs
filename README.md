@@ -30,6 +30,12 @@ https://github.com/user-attachments/assets/e69ad55b-2e9a-4223-a2e3-84f082c88bd6
 1. [Download Pairs](https://github.com/aminozuur/pairs/releases/latest/download/Pairs.dmg) and install it.
 2. Open Pairs and allow **Accessibility** when it asks (only once).
 
+Or install it with [Homebrew](https://brew.sh):
+
+```sh
+brew install aminozuur/tap/pairs
+```
+
 ## Privacy
 
 Pairs works entirely on your Mac. It only goes online to check for updates, which you can turn off. It stores nothing, and the code is open source. Pairs is signed and notarized by Apple.
